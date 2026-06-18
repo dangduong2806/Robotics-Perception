@@ -5,6 +5,7 @@ import random
 import requests
 import numpy as np
 import cv2
+from huggingface_hub import InferenceClient
 
 # Custom manual dotenv loader since python-dotenv might not be installed
 def load_env(env_path=".env"):
@@ -28,7 +29,7 @@ def load_env(env_path=".env"):
 load_env()
 
 # Retrieve API keys and configurations
-HF_TOKEN = os.environ.get("HF_TOKEN", "")
+HF_API_TOKEN = os.environ.get("HF_API_TOKEN", "")
 # Default VLM model for image understanding
 DEFAULT_MODEL = os.environ.get("HF_MODEL", "meta-llama/Llama-3.2-11B-Vision-Instruct")
 
@@ -81,52 +82,59 @@ def send_request(image_base64: str, prompt: str, model_id: str = None,
         str: Response text from the model.
     """
     model = model_id or DEFAULT_MODEL
-    token = HF_TOKEN
+    token = HF_API_TOKEN
     
     if not token:
-        raise ValueError("Hugging Face Token (HF_TOKEN) is not set in environment or .env file.")
+        raise ValueError("Hugging Face Token (HF_API_TOKEN) is not set in environment or .env file.")
         
-    # We use the OpenAI-compatible endpoint for chat models on HF
-    api_url = "https://api-inference.huggingface.co/v1/chat/completions"
-    
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Content-Type": "application/json"
-    }
-    
-    # Payload format corresponding to the OpenAI chat completions standard
-    payload = {
-        "model": model,
-        "messages": [
-            {
-                "role": "user",
-                "content": [
-                    {
-                        "type": "text", 
-                        "text": prompt
-                    },
-                    {
-                        "type": "image_url",
-                        "image_url": {
-                            "url": f"data:image/jpeg;base64,{image_base64}"
-                        }
-                    }
-                ]
-            }
-        ],
-        "max_tokens": 500
-    }
+    client = InferenceClient(
+        provider="hf-inference",
+        api_key=token,
+        timeout=timeout
+    )
     
     attempt = 0
     while attempt <= max_retries:
         try:
             print(f"📡 Sending request to Hugging Face (Model: {model}) - Attempt {attempt + 1}/{max_retries + 1}...")
-            response = requests.post(api_url, headers=headers, json=payload, timeout=timeout)
+            
+            response = client.chat.completions.create(
+                model=model,
+                messages=[
+                    {
+                        "role": "user",
+                        "content": [
+                            {
+                                "type": "text", 
+                                "text": prompt
+                            },
+                            {
+                                "type": "image_url",
+                                "image_url": {
+                                    "url": f"data:image/jpeg;base64,{image_base64}"
+                                }
+                            }
+                        ]
+                    }
+                ],
+                max_tokens=500
+            )
+            
+            return response.choices[0].message.content
+            
+        except Exception as e:
+            if attempt == max_retries:
+                raise
+                
+            # Check for HTTP response status codes
+            status_code = None
+            if hasattr(e, "response") and e.response is not None:
+                status_code = getattr(e.response, "status_code", None)
             
             # Check for model loading error (HF standard status 503 for loading models)
-            if response.status_code == 503:
+            if status_code == 503:
                 try:
-                    error_json = response.json()
+                    error_json = e.response.json()
                     estimated_time = error_json.get("estimated_time", 20.0)
                     print(f"⚠️ Hugging Face model is loading. Estimated time: {estimated_time}s.")
                 except Exception:
@@ -138,31 +146,20 @@ def send_request(image_base64: str, prompt: str, model_id: str = None,
                 attempt += 1
                 continue
                 
-            # If server error or rate limited, retry with exponential backoff
-            if response.status_code in [429, 500, 502, 504]:
+            # If server error or rate limited or request exception, retry with exponential backoff
+            if status_code in [429, 500, 502, 504] or isinstance(e, requests.exceptions.RequestException):
                 wait_time = backoff_factor * (2 ** attempt) + random.uniform(0, 1)
-                print(f"⚠️ Server returned status {response.status_code}. Retrying in {wait_time:.2f}s...")
+                print(f"⚠️ Error occurred (status={status_code}): {e}. Retrying in {wait_time:.2f}s...")
                 time.sleep(wait_time)
                 attempt += 1
                 continue
                 
-            # Check for other HTTP errors
-            response.raise_for_status()
-            
-            # Success! Parse JSON and return content
-            res_json = response.json()
-            if "choices" in res_json and len(res_json["choices"]) > 0:
-                content = res_json["choices"][0]["message"]["content"]
-                return content
-            else:
-                raise KeyError(f"Unexpected response structure: {res_json}")
-                
-        except requests.exceptions.RequestException as e:
-            print(f"⚠️ Network error on attempt {attempt + 1}: {e}")
+            # Catch all: if we reached max retries, raise the error
             if attempt == max_retries:
                 raise
+                
             wait_time = backoff_factor * (2 ** attempt) + random.uniform(0, 1)
-            print(f"⏳ Retrying in {wait_time:.2f}s...")
+            print(f"⏳ Retrying in {wait_time:.2f}s due to unexpected error: {e}...")
             time.sleep(wait_time)
             attempt += 1
             

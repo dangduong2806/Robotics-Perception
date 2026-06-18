@@ -1,12 +1,12 @@
 import argparse
 import sys
 from src.env import AI2ThorEnv
-from src.perception import YoloDetector
+from src.perception import YoloDetector, VlmDetector
 from src.agent import HeuristicBot
 from src.pipeline import PipelineRunner
 
 def main():
-    parser = argparse.ArgumentParser(description="Chạy quy trình tự hành AI2-THOR với YOLO và Heuristic Bot.")
+    parser = argparse.ArgumentParser(description="Chạy quy trình tự hành AI2-THOR với YOLO hoặc VLM và Heuristic Bot.")
     parser.add_argument(
         "--env-config", 
         type=str, 
@@ -18,6 +18,19 @@ def main():
         type=str, 
         default="configs/yolo_config.yaml",
         help="Đường dẫn đến file cấu hình mô hình YOLO."
+    )
+    parser.add_argument(
+        "--vlm-config", 
+        type=str, 
+        default="configs/vlm_config.yaml",
+        help="Đường dẫn đến file cấu hình mô hình VLM."
+    )
+    parser.add_argument(
+        "--detector", 
+        type=str, 
+        default="yolo",
+        choices=["yolo", "vlm"],
+        help="Chọn mô hình detector nhận diện ('yolo' hoặc 'vlm')."
     )
     parser.add_argument(
         "--target", 
@@ -44,7 +57,11 @@ def main():
     env = None
     try:
         env = AI2ThorEnv(args.env_config)
-        detector = YoloDetector(args.yolo_config)
+        
+        if args.detector == "vlm":
+            detector = VlmDetector(args.vlm_config)
+        else:
+            detector = YoloDetector(args.yolo_config)
         
         # Lấy chiều rộng ảnh từ cấu hình môi trường để cấu hình cho Bot căn giữa
         image_width = env.config.get("width", 300)

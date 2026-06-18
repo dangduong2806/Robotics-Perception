@@ -9,7 +9,7 @@ import requests
 # Add project root to sys.path so we can import src
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from src.utils.hf_client import numpy_to_base64, send_request, HF_TOKEN, DEFAULT_MODEL
+from src.utils.hf_client import numpy_to_base64, send_request, HF_API_TOKEN, DEFAULT_MODEL
 
 def test_image_conversion():
     print("=== Testing Image Conversion ===")
@@ -40,65 +40,75 @@ def test_api_call_mocked():
     print("\n=== Testing Mocked API Scenarios ===")
     
     # Scenario 1: Normal success (Status 200)
-    with patch('requests.post') as mock_post:
+    with patch('src.utils.hf_client.InferenceClient') as mock_client_cls:
+        mock_client = MagicMock()
+        mock_client_cls.return_value = mock_client
+        mock_create = mock_client.chat.completions.create
+        
         mock_response = MagicMock()
-        mock_response.status_code = 200
-        mock_response.json.return_value = {
-            "choices": [{
-                "message": {
-                    "role": "assistant",
-                    "content": "A red circle on a black background."
-                }
-            }]
-        }
-        mock_post.return_value = mock_response
+        mock_response.choices = [
+            MagicMock(message=MagicMock(content="A red circle on a black background."))
+        ]
+        mock_create.return_value = mock_response
         
         res = send_request("dummy_base64", "What is this?", model_id="dummy-model")
         print(f"Scenario 1 (Normal Success) Result: {res}")
         assert res == "A red circle on a black background."
-        mock_post.assert_called_once()
+        mock_create.assert_called_once()
         print("✅ Scenario 1 Passed!")
 
     # Scenario 2: 503 (Model loading) once, then success (Status 200)
-    with patch('requests.post') as mock_post:
-        mock_503 = MagicMock()
-        mock_503.status_code = 503
-        mock_503.json.return_value = {"error": "Model loading", "estimated_time": 0.1}
+    with patch('src.utils.hf_client.InferenceClient') as mock_client_cls:
+        mock_client = MagicMock()
+        mock_client_cls.return_value = mock_client
+        mock_create = mock_client.chat.completions.create
+        
+        mock_503 = Exception("Model loading")
+        mock_503.response = MagicMock()
+        mock_503.response.status_code = 503
+        mock_503.response.json.return_value = {"error": "Model loading", "estimated_time": 0.1}
         
         mock_200 = MagicMock()
-        mock_200.status_code = 200
-        mock_200.json.return_value = {
-            "choices": [{"message": {"role": "assistant", "content": "Success after load."}}]
-        }
+        mock_200.choices = [
+            MagicMock(message=MagicMock(content="Success after load."))
+        ]
         
-        mock_post.side_effect = [mock_503, mock_200]
+        mock_create.side_effect = [mock_503, mock_200]
         
         res = send_request("dummy_base64", "What is this?", model_id="dummy-model")
         print(f"Scenario 2 (503 loading then success) Result: {res}")
         assert res == "Success after load."
-        assert mock_post.call_count == 2
+        assert mock_create.call_count == 2
         print("✅ Scenario 2 Passed!")
 
     # Scenario 3: Transient network failure (ConnectionError) once, then success (200)
-    with patch('requests.post') as mock_post:
-        mock_200 = MagicMock()
-        mock_200.status_code = 200
-        mock_200.json.return_value = {
-            "choices": [{"message": {"role": "assistant", "content": "Success after network glitch."}}]
-        }
+    with patch('src.utils.hf_client.InferenceClient') as mock_client_cls:
+        mock_client = MagicMock()
+        mock_client_cls.return_value = mock_client
+        mock_create = mock_client.chat.completions.create
         
-        mock_post.side_effect = [requests.exceptions.ConnectionError("DNS failure"), mock_200]
+        mock_glitch = requests.exceptions.ConnectionError("DNS failure")
+        mock_200 = MagicMock()
+        mock_200.choices = [
+            MagicMock(message=MagicMock(content="Success after network glitch."))
+        ]
+        
+        mock_create.side_effect = [mock_glitch, mock_200]
         
         # Set backoff_factor=0.01 for fast testing
         res = send_request("dummy_base64", "What is this?", model_id="dummy-model", backoff_factor=0.01)
         print(f"Scenario 3 (Glitch then success) Result: {res}")
         assert res == "Success after network glitch."
-        assert mock_post.call_count == 2
+        assert mock_create.call_count == 2
         print("✅ Scenario 3 Passed!")
 
     # Scenario 4: Max retries exceeded
-    with patch('requests.post') as mock_post:
-        mock_post.side_effect = requests.exceptions.ConnectionError("Permanent DNS failure")
+    with patch('src.utils.hf_client.InferenceClient') as mock_client_cls:
+        mock_client = MagicMock()
+        mock_client_cls.return_value = mock_client
+        mock_create = mock_client.chat.completions.create
+        
+        mock_create.side_effect = requests.exceptions.ConnectionError("Permanent DNS failure")
         
         try:
             send_request("dummy_base64", "What is this?", model_id="dummy-model", max_retries=2, backoff_factor=0.01)
@@ -108,11 +118,11 @@ def test_api_call_mocked():
 
 def test_api_call_real(base64_str):
     print("\n=== Testing Real Hugging Face Inference API ===")
-    print(f"HF_TOKEN configured: {'Yes (starts with ' + HF_TOKEN[:10] + '...)' if HF_TOKEN else 'No'}")
+    print(f"HF_API_TOKEN configured: {'Yes (starts with ' + HF_API_TOKEN[:10] + '...)' if HF_API_TOKEN else 'No'}")
     print(f"Default model: {DEFAULT_MODEL}")
     
-    if not HF_TOKEN:
-        print("⚠️ Skipped real API test: HF_TOKEN is not set.")
+    if not HF_API_TOKEN:
+        print("⚠️ Skipped real API test: HF_API_TOKEN is not set.")
         return
         
     prompt = "Describe the shape and color of the object in the center of the image. Be very brief."
