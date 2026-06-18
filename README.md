@@ -10,20 +10,19 @@ Hệ thống hoạt động theo một vòng lặp khép kín (closed-loop) đi�
 
 ```mermaid
 graph TD
-    subgraph Closed Loop System
-        AI2ThorEnv["AI2ThorEnv (Environment)<br/>Xuất ảnh: RGB & Depth Map"]
-        YoloDetector["YoloDetector (Perception)<br/>Xử lý ảnh offline bằng trọng số yolov8n.pt<br/>Xuất: Bounding Box & Confidence Score"]
-        HeuristicBot["HeuristicBot (Decision Agent)<br/>Tính toán góc lệch tâm & khoảng cách (Depth)<br/>Xuất: Hành động (Action)"]
-        PipelineRunner["PipelineRunner (Closed-loop Orchestrator)<br/>Điều phối luồng dữ liệu & Lưu ảnh/video debug"]
+    subgraph Closed_Loop_System
+        AI2ThorEnv["AI2ThorEnv (Environment)\nOutputs: RGB and Depth Map"]
+        YoloDetector["YoloDetector (Perception)\nProcesses images using yolov8n.pt\nOutputs: Bounding Box and Confidence Score"]
+        HeuristicBot["HeuristicBot (Decision Agent)\nComputes center offset and depth distance\nOutputs: Action"]
+        PipelineRunner["PipelineRunner (Closed-loop Orchestrator)\nCoordinates data flow and saves debug media"]
     end
 
-    %% Data Flow
-    AI2ThorEnv -->|1. RGB & Depth Map| PipelineRunner
-    PipelineRunner -->|2. RGB Frame & Target Name| YoloDetector
-    YoloDetector -->|3. Best Bounding Box & Confidence| PipelineRunner
-    PipelineRunner -->|4. Query Next Action| HeuristicBot
-    HeuristicBot -->|5. Decides Action| PipelineRunner
-    PipelineRunner -->|6. Execute Control Action (Move/Rotate)| AI2ThorEnv
+    AI2ThorEnv -->|1 RGB and Depth Map| PipelineRunner
+    PipelineRunner -->|2 RGB Frame and Target Name| YoloDetector
+    YoloDetector -->|3 Best Bounding Box and Confidence| PipelineRunner
+    PipelineRunner -->|4 Query Next Action| HeuristicBot
+    HeuristicBot -->|5 Decides Action| PipelineRunner
+    PipelineRunner -->|6 Execute Action Move or Rotate| AI2ThorEnv
 ```
 
 ### Quy trình hoạt động của từng bước (Sequence Diagram)
@@ -121,4 +120,3 @@ Dưới đây là các hình ảnh minh chứng tương ứng với 5 kịch b�
 5. **Test Case 5: Xử lý gỡ kẹt & tránh vật cản (Obstacle Avoidance)**
    - **Mô tả**: Robot tiến sát vào vách tường/lò vi sóng, kích hoạt cảnh báo vật cản ở cự ly gần ($0.59$m) trên Depth Map và tự hành xoay phải để gỡ kẹt.
    - **Minh chứng**: [tc5_obstacle_avoidance.png](file:///home/dat-tufdash/document/AI_20K/project_VLM/github/eval_evidences/tc5_obstacle_avoidance.png) (sao chép từ `step_002.png`)
-
