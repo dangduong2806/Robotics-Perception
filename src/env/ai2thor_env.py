@@ -3,18 +3,27 @@ from ai2thor.controller import Controller
 
 class AI2ThorEnv:
     """
-    Wrapper for AI2-THOR simulator. Handles initialization, step execution,
-    and retrieving RGB/depth frames.
+    Wrapper for AI2-THOR simulator (The Environment).
+    Provides a clean interface for agent interactions.
     """
-    def __init__(self, config_path):
-        with open(config_path, "r", encoding="utf-8") as f:
-            self.config = yaml.safe_load(f)
-        
+    def __init__(self, config_dict):
+        """
+        Hàm khởi tạo. Gọi Controller của thư viện ai2thor để mở cửa sổ giả lập.
+        Nhận vào một dictionary cấu hình (hoặc chuỗi đường dẫn đến file yaml).
+        """
+        if isinstance(config_dict, str):
+            with open(config_dict, "r", encoding="utf-8") as f:
+                self.config = yaml.safe_load(f)
+        else:
+            self.config = config_dict
+            
+        self.scene = self.config.get("scene", "FloorPlan10")
         print(f"🚀 Khởi động AI2-THOR với cấu hình: {self.config}")
+        
         self.controller = Controller(
             agentMode=self.config.get("agentMode", "default"),
             visibilityDistance=self.config.get("visibilityDistance", 1.5),
-            scene=self.config.get("scene", "FloorPlan10"),
+            scene=self.scene,
             gridSize=self.config.get("gridSize", 0.25),
             renderDepthImage=self.config.get("renderDepthImage", True),
             width=self.config.get("width", 300),
@@ -24,36 +33,48 @@ class AI2ThorEnv:
 
     def reset(self):
         """
-        Reset environment by executing a Pass action to obtain initial event.
+        Hàm làm mới. Đặt robot vào vị trí bắt đầu/ngẫu nhiên trong phòng để bắt đầu lượt chạy mới.
+        Trả về trạng thái ban đầu (ảnh RGB).
         """
+        self.controller.reset(scene=self.scene)
         self.last_event = self.controller.step(action="Pass")
-        return self.last_event
+        return self.get_state()
 
-    def step(self, action, **kwargs):
+    def get_state(self):
         """
-        Execute an action in the environment.
+        Hàm lấy dữ liệu. Trích xuất mảng pixel RGB từ controller.last_event.frame
+        và chuyển đổi sang định dạng mảng NumPy chuẩn.
         """
-        self.last_event = self.controller.step(action=action, **kwargs)
+        if self.controller.last_event is not None:
+            self.last_event = self.controller.last_event
+            return self.last_event.frame
+        return None
+
+    def step(self, action_string):
+        """
+        Hàm thực thi. Nhận lệnh (ví dụ: "MoveAhead") và đẩy lệnh đó vào controller.step(action).
+        Trả về trạng thái mới (bức ảnh mới) sau khi di chuyển.
+        """
+        self.last_event = self.controller.step(action=action_string)
+        # return self.get_state()
         return self.last_event
 
     def get_image(self):
         """
-        Get current RGB frame as numpy array.
+        Hàm phụ trợ lấy ảnh RGB.
         """
-        if self.last_event is not None:
-            return self.last_event.frame
-        return None
+        return self.get_state()
 
     def get_depth(self):
         """
-        Get current Depth frame as numpy array.
+        Hàm phụ trợ lấy ảnh Depth.
         """
-        if self.last_event is not None and hasattr(self.last_event, "depth_frame"):
-            return self.last_event.depth_frame
+        if self.controller.last_event is not None and hasattr(self.controller.last_event, "depth_frame"):
+            return self.controller.last_event.depth_frame
         return None
 
     def close(self):
         """
-        Stop the AI2-THOR controller.
+        Dừng controller để giải phóng tài nguyên.
         """
         self.controller.stop()
