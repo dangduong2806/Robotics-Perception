@@ -1,0 +1,69 @@
+import os
+import time
+from src.utils.visualizer import draw_detections, combine_rgb_depth, save_frame
+
+class PipelineRunner:
+    """
+    Main orchestrator that connects Env -> Perception -> Agent in a loop.
+    Extracts frames, performs detection, queries the agent for actions,
+    and runs visualization + saving steps.
+    """
+    def __init__(self, env, detector, agent, max_steps=30, output_dir="data/test_images"):
+        self.env = env
+        self.detector = detector
+        self.agent = agent
+        self.max_steps = max_steps
+        self.output_dir = output_dir
+        
+        # Ensure output directory exists
+        os.makedirs(self.output_dir, exist_ok=True)
+        
+    def run(self):
+        print("🏁 Khởi động vòng lặp Pipeline chính (Env -> Detector -> Agent)...")
+        event = self.env.reset()
+        
+        step_count = 0
+        last_action_success = True
+        
+        while step_count < self.max_steps:
+            print(f"\n--- Bước {step_count + 1} ---")
+            
+            # 1. Trích xuất quan sát từ simulator
+            rgb_frame = self.env.get_image()
+            depth_frame = self.env.get_depth()
+            
+            if rgb_frame is None:
+                print("⚠️ Không lấy được ảnh RGB từ simulator.")
+                break
+                
+            # 2. Perception: Nhận diện vật thể
+            detections = self.detector.detect(rgb_frame)
+            
+            # 3. Decision: Agent đưa ra hành động tiếp theo
+            action = self.agent.act(rgb_frame, depth_frame, detections, last_action_success)
+            print(f"🤖 Hành động được chọn: {action}")
+            
+            # 4. Visualization & Logging
+            # Vẽ bounding box lên ảnh RGB
+            bgr_frame = draw_detections(rgb_frame, detections)
+            # Ghép ảnh RGB và Depth
+            combined_frame = combine_rgb_depth(bgr_frame, depth_frame)
+            
+            # Lưu ảnh
+            output_path = os.path.join(self.output_dir, f"step_{step_count + 1:03d}.png")
+            save_frame(combined_frame, output_path)
+            print(f"📸 Đã lưu ảnh debug: {output_path}")
+            
+            # Nếu Agent chọn lệnh Pass (Đã đến mục tiêu hoặc hoàn thành)
+            if action == "Pass":
+                print("🛑 Robot quyết định dừng lại.")
+                break
+                
+            # 5. Thực thi hành động vào AI2-THOR
+            event = self.env.step(action=action)
+            last_action_success = event.metadata["lastActionSuccess"]
+            
+            step_count += 1
+            time.sleep(0.5)  # Giãn cách nhẹ để simulator phản hồi và dễ đọc log
+            
+        print(f"🎉 Hoàn thành quy trình tự hành sau {step_count} bước!")

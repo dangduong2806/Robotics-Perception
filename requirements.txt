@@ -1,0 +1,8 @@
+ai2thor>=5.0.0
+torch
+torchvision
+transformers
+ultralytics
+opencv-python
+PyYAML
+numpy
