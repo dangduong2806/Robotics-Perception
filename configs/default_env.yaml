@@ -1,0 +1,8 @@
+# AI2-THOR configuration
+agentMode: default
+visibilityDistance: 1.5
+scene: FloorPlan10
+gridSize: 0.25
+renderDepthImage: true
+width: 300
+height: 300
