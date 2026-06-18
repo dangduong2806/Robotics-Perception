@@ -1,5 +1,6 @@
 import os
 import time
+from src.perception.base_detector import BaseDetector
 from src.utils.visualizer import draw_detections, combine_rgb_depth, save_frame
 
 class PipelineRunner:
@@ -8,7 +9,7 @@ class PipelineRunner:
     Extracts frames, performs detection, queries the agent for actions,
     and runs visualization + saving steps.
     """
-    def __init__(self, env, detector, agent, max_steps=30, output_dir="data/test_images"):
+    def __init__(self, env, detector: BaseDetector, agent, max_steps=30, output_dir="data/test_images"):
         self.env = env
         self.detector = detector
         self.agent = agent
@@ -37,7 +38,17 @@ class PipelineRunner:
                 break
                 
             # 2. Perception: Nhận diện vật thể
-            detections = self.detector.detect(rgb_frame)
+            target_name = getattr(self.agent, "target_object", None)
+            bounding_box, confidence = self.detector.detect(rgb_frame, target_name)
+            
+            # Convert to detections list for backward compatibility with Agent and visualizer
+            detections = []
+            if bounding_box is not None:
+                detections.append({
+                    "box": bounding_box,
+                    "confidence": confidence,
+                    "class_name": target_name or "target"
+                })
             
             # 3. Decision: Agent đưa ra hành động tiếp theo
             action = self.agent.act(rgb_frame, depth_frame, detections, last_action_success)
@@ -67,3 +78,4 @@ class PipelineRunner:
             time.sleep(0.5)  # Giãn cách nhẹ để simulator phản hồi và dễ đọc log
             
         print(f"🎉 Hoàn thành quy trình tự hành sau {step_count} bước!")
+
