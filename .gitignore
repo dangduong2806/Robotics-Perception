@@ -17,3 +17,10 @@ build/
 
 # AI logs — tracked structure, ignored content
 .ai-log/*.jsonl
+
+# model
+./data/weights/*.pt
+
+# data
+./data/test_images/*.jpg
+./data/test_images/*.png
