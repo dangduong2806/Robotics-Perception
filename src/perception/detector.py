@@ -16,7 +16,11 @@ class YoloDetector(BaseDetector):
         
         self.model_path = self.config.get("model_path", "data/weights/yolov8n.pt")
         self.confidence_threshold = self.config.get("confidence_threshold", 0.25)
+        import torch
         self.device = self.config.get("device", "cuda")
+        if self.device == "cuda" and not torch.cuda.is_available():
+            print("⚠️ CUDA không khả dụng trên hệ thống này. Tự động chuyển sang CPU.")
+            self.device = "cpu"
         self.filter_classes = self.config.get("classes", None)
         
         # Ensure weights folder exists
