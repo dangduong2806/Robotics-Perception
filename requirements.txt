@@ -9,3 +9,5 @@ numpy
 python-dotenv
 huggingface-hub
 requests
+accelerate
+pillow
