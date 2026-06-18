@@ -56,7 +56,8 @@ class AI2ThorEnv:
         Trả về trạng thái mới (bức ảnh mới) sau khi di chuyển.
         """
         self.last_event = self.controller.step(action=action_string)
-        return self.get_state()
+        # return self.get_state()
+        return self.last_event
 
     def get_image(self):
         """

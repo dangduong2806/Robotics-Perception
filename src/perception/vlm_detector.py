@@ -3,20 +3,18 @@ import re
 import json
 import yaml
 import numpy as np
-import torch
-from PIL import Image
 from typing import Tuple, List, Optional
-from transformers import Qwen2VLForConditionalGeneration, AutoProcessor
 from .base_detector import BaseDetector
+from src.utils.hf_client import numpy_to_base64, send_request
 
 class VlmDetector(BaseDetector):
     """
-    VLM-based detector that loads Qwen2-VL-2B-Instruct locally using PyTorch 
-    and transformers to perform visual grounding (object localization).
+    VLM-based detector that uses the Hugging Face Inference API
+    to perform visual grounding (object localization).
     """
     def __init__(self, config_path: str = None, load_model: bool = True):
         # Default fallback configurations
-        self.model_id = "Qwen/Qwen2-VL-2B-Instruct"
+        self.model_id = "Qwen/Qwen2-VL-7B-Instruct"
         self.default_confidence = 0.90
         
         # Load from config file if provided
@@ -30,39 +28,11 @@ class VlmDetector(BaseDetector):
             except Exception as e:
                 print(f"⚠️ Error loading VLM config: {e}. Using defaults.")
 
-        if not load_model:
-            self.model = None
-            self.processor = None
-            print("ℹ️ VlmDetector initialized in parser-only mode (model not loaded).")
-            return
-
-        # Determine target device (CUDA GPU if available, else CPU)
-        self.device = "cuda" if torch.cuda.is_available() else "cpu"
-        print(f"🖥️ Initializing local VLM Detector ({self.model_id}) on device: {self.device}")
-        
-        torch_dtype = torch.bfloat16 if self.device == "cuda" else torch.float32
-        
-        try:
-            # Load model locally
-            self.model = Qwen2VLForConditionalGeneration.from_pretrained(
-                self.model_id,
-                torch_dtype=torch_dtype,
-                device_map="auto"
-            )
-        except Exception as e:
-            print(f"⚠️ device_map='auto' failed: {e}. Falling back to manual device assignment.")
-            self.model = Qwen2VLForConditionalGeneration.from_pretrained(
-                self.model_id,
-                torch_dtype=torch_dtype
-            ).to(self.device)
-            
-        # Load processor
-        self.processor = AutoProcessor.from_pretrained(self.model_id)
-        print("✅ Local VLM model and processor successfully loaded!")
+        print(f"📡 Initialized VLM Detector using Hugging Face API (Model: {self.model_id})")
 
     def detect(self, image_array: np.ndarray, target_name: str) -> Tuple[Optional[List[float]], float]:
         """
-        Detect a target object using local Qwen2-VL inference and parse its coordinates.
+        Detect a target object using the Hugging Face Inference API and parse its coordinates.
         
         Args:
             image_array (np.ndarray): The input RGB image frame.
@@ -74,14 +44,11 @@ class VlmDetector(BaseDetector):
         if image_array is None or target_name is None:
             return None, 0.0
             
-        if self.model is None or self.processor is None:
-            raise RuntimeError("VlmDetector model weights are not loaded (running in parser-only mode).")
-            
         height, width = image_array.shape[:2]
         
         try:
-            # 1. Convert numpy array to PIL Image
-            image = Image.fromarray(image_array).convert("RGB")
+            # 1. Convert numpy array to Base64 compressed image
+            image_base64 = numpy_to_base64(image_array)
             
             # 2. Build visual grounding prompt
             prompt = (
@@ -94,49 +61,19 @@ class VlmDetector(BaseDetector):
                 "Do not write any explanation or markdown other than the JSON or tag."
             )
             
-            # 3. Construct chat message input
-            messages = [
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "image", "image": image},
-                        {"type": "text", "text": prompt}
-                    ]
-                }
-            ]
-            
-            # 4. Prepare text and vision inputs using chat templates
-            text = self.processor.apply_chat_template(
-                messages, tokenize=False, add_generation_prompt=True
+            # 3. Call Hugging Face API
+            response_text = send_request(
+                image_base64=image_base64,
+                prompt=prompt,
+                model_id=self.model_id
             )
             
-            inputs = self.processor(
-                text=[text],
-                images=[image],
-                padding=True,
-                return_tensors="pt"
-            ).to(self.model.device)
-            
-            # 5. Run inference locally (without network calls)
-            with torch.no_grad():
-                generated_ids = self.model.generate(**inputs, max_new_tokens=100)
-            
-            # Trim the inputs from generated ids
-            generated_ids_trimmed = [
-                out_ids[len(in_ids):] for in_ids, out_ids in zip(inputs.input_ids, generated_ids)
-            ]
-            
-            # Decode the generated tokens to text
-            response_text = self.processor.batch_decode(
-                generated_ids_trimmed, skip_special_tokens=True, clean_up_tokenization_spaces=False
-            )[0]
-            
-            # 6. Parse response coordinates
+            # 4. Parse response coordinates
             box, confidence = self.parse_vlm_response(response_text, width, height)
             return box, confidence
             
         except Exception as e:
-            print(f"❌ Local VlmDetector inference or parsing error: {e}")
+            print(f"❌ VlmDetector API inference or parsing error: {e}")
             import traceback
             traceback.print_exc()
             return None, 0.0

@@ -31,7 +31,7 @@ load_env()
 # Retrieve API keys and configurations
 HF_API_TOKEN = os.environ.get("HF_API_TOKEN", "")
 # Default VLM model for image understanding
-DEFAULT_MODEL = os.environ.get("HF_MODEL", "meta-llama/Llama-3.2-11B-Vision-Instruct")
+DEFAULT_MODEL = os.environ.get("HF_MODEL", "Qwen/Qwen2-VL-7B-Instruct")
 
 def numpy_to_base64(image_np: np.ndarray, quality: int = 85) -> str:
     """
@@ -88,7 +88,6 @@ def send_request(image_base64: str, prompt: str, model_id: str = None,
         raise ValueError("Hugging Face Token (HF_API_TOKEN) is not set in environment or .env file.")
         
     client = InferenceClient(
-        provider="hf-inference",
         api_key=token,
         timeout=timeout
     )
