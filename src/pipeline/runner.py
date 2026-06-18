@@ -60,8 +60,8 @@ class PipelineRunner:
                 break
                 
             # 5. Thực thi hành động vào AI2-THOR
-            event = self.env.step(action=action)
-            last_action_success = event.metadata["lastActionSuccess"]
+            self.env.step(action)
+            last_action_success = self.env.last_event.metadata["lastActionSuccess"]
             
             step_count += 1
             time.sleep(0.5)  # Giãn cách nhẹ để simulator phản hồi và dễ đọc log
