@@ -1,7 +1,9 @@
 import yaml
-from ai2thor.controller import Controller
+from src.core import ControlCommand, EnvironmentStatus, Observation, Pose2D, StepResult
+from .base_env import BaseSimEnvironment
 
-class AI2ThorEnv:
+
+class AI2ThorEnv(BaseSimEnvironment):
     """
     Wrapper for AI2-THOR simulator (The Environment).
     Provides a clean interface for agent interactions.
@@ -19,6 +21,14 @@ class AI2ThorEnv:
             
         self.scene = self.config.get("scene", "FloorPlan10")
         print(f"🚀 Khởi động AI2-THOR với cấu hình: {self.config}")
+
+        try:
+            from ai2thor.controller import Controller
+        except ImportError as exc:
+            raise ImportError(
+                "AI2-THOR backend requires the 'ai2thor' package. "
+                "Install requirements.txt or switch env config backend to rosnav_hospital."
+            ) from exc
         
         self.controller = Controller(
             agentMode=self.config.get("agentMode", "default"),
@@ -38,7 +48,22 @@ class AI2ThorEnv:
         """
         self.controller.reset(scene=self.scene)
         self.last_event = self.controller.step(action="Pass")
-        return self.get_state()
+        return self.observe()
+
+    def observe(self):
+        return Observation(
+            rgb=self.get_image(),
+            depth=self.get_depth(),
+            point_cloud=None,
+            odom=self._get_pose(),
+            tf={},
+            raw=self.last_event,
+            topics={
+                "rgb": "ai2thor/frame",
+                "depth": "ai2thor/depth_frame",
+                "odom": "ai2thor/agent_state",
+            },
+        )
 
     def get_state(self):
         """
@@ -59,6 +84,17 @@ class AI2ThorEnv:
         # return self.get_state()
         return self.last_event
 
+    def execute(self, command: ControlCommand):
+        action = command.discrete_action or self._twist_to_action(command)
+        event = self.step(action)
+        success = bool(event.metadata.get("lastActionSuccess", True))
+        return StepResult(
+            observation=self.observe(),
+            success=success,
+            done=action == "Pass",
+            info={"action": action, "metadata": event.metadata},
+        )
+
     def get_image(self):
         """
         Hàm phụ trợ lấy ảnh RGB.
@@ -72,6 +108,40 @@ class AI2ThorEnv:
         if self.controller.last_event is not None and hasattr(self.controller.last_event, "depth_frame"):
             return self.controller.last_event.depth_frame
         return None
+
+    def status(self):
+        return EnvironmentStatus(
+            name=self.scene,
+            backend="ai2thor",
+            robot_namespace="ai2thor_agent",
+            supports_live_execution=True,
+            topics={
+                "rgb": "ai2thor/frame",
+                "depth": "ai2thor/depth_frame",
+                "odom": "ai2thor/agent_state",
+                "cmd_vel": "ai2thor/discrete_action",
+            },
+        )
+
+    def _get_pose(self):
+        event = self.controller.last_event
+        if event is None:
+            return Pose2D()
+        agent = event.metadata.get("agent", {})
+        position = agent.get("position", {})
+        rotation = agent.get("rotation", {})
+        return Pose2D(
+            x=float(position.get("x", 0.0)),
+            y=float(position.get("z", 0.0)),
+            yaw=float(rotation.get("y", 0.0)),
+        )
+
+    def _twist_to_action(self, command):
+        if abs(command.angular_z) > abs(command.linear_x):
+            return "RotateLeft" if command.angular_z > 0 else "RotateRight"
+        if command.linear_x > 0:
+            return "MoveAhead"
+        return "Pass"
 
     def close(self):
         """

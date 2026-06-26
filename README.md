@@ -1,45 +1,43 @@
-# End-to-End ObjectNav (AI2-THOR + YOLOv8)
+# Modular Hospital Autonomy Workflow
 
-Dự án phát triển robot tự hành thực hiện nhiệm vụ Tìm kiếm Vật thể (Object Navigation - ObjectNav) trong môi trường giả lập 3D AI2-THOR, tích hợp bộ nhận diện vật thể YOLOv8 và bộ định hướng Heuristic (luật quyết định căn chỉnh góc độ và khoảng cách dựa trên Depth Map).
+Dự án đã được nâng cấp từ vòng lặp ObjectNav AI2-THOR thành workflow modular bám theo `workflow.md`: Environment/ROS contract -> Perception geometric + semantic -> Planning -> Navigation/Control -> Robot execution.
+
+Backend môi trường hiện có thể đổi bằng cấu hình:
+- `configs/default_env.yaml`: AI2-THOR, dùng được ngay với detector hiện tại.
+- `configs/hospital_rosnav_env.yaml`: contract cho hospital/Gazebo/rosnav-arena 3.0 với robot `smb_arl` và topic `/smb_arl/...`.
 
 ---
 
 ## 📐 Kiến trúc Hệ thống (System Architecture)
 
-Hệ thống hoạt động theo một vòng lặp khép kín (closed-loop) điều phối bởi `PipelineRunner` kết nối các khối chính sau:
+Hệ thống hoạt động theo một workflow khép kín điều phối bởi `AutonomyWorkflowRunner`:
 
 ```mermaid
 graph TD
-    subgraph Closed_Loop_System
-        AI2ThorEnv["AI2ThorEnv (Environment)\nOutputs: RGB and Depth Map"]
-        YoloDetector["YoloDetector (Perception)\nProcesses images using yolov8n.pt\nOutputs: Bounding Box and Confidence Score"]
-        HeuristicBot["HeuristicBot (Decision Agent)\nComputes center offset and depth distance\nOutputs: Action"]
-        PipelineRunner["PipelineRunner (Closed-loop Orchestrator)\nCoordinates data flow and saves debug media"]
-    end
+    Env["Environment Adapter\nAI2-THOR or rosnav_hospital"]
+    ROS["ROS Communication Contract\n/tf, /odom, camera, lidar, cmd_vel"]
+    Perception["GeometricSemanticPerception\nDetections, obstacle map, semantic objects"]
+    Planning["SemanticGraphPlanner\nGBPlanner-ready plan contract"]
+    Control["GroundPathController\nTwist or discrete action"]
+    Exec["Robot Execution\nSimulator applies command"]
 
-    AI2ThorEnv -->|1 RGB and Depth Map| PipelineRunner
-    PipelineRunner -->|2 RGB Frame and Target Name| YoloDetector
-    YoloDetector -->|3 Best Bounding Box and Confidence| PipelineRunner
-    PipelineRunner -->|4 Query Next Action| HeuristicBot
-    HeuristicBot -->|5 Decides Action| PipelineRunner
-    PipelineRunner -->|6 Execute Action Move or Rotate| AI2ThorEnv
+    Env --> ROS --> Perception --> Planning --> Control --> Exec --> Env
 ```
 
 ### Quy trình hoạt động của từng bước (Sequence Diagram)
 ```mermaid
 sequenceDiagram
     autonumber
-    loop Mỗi bước tự hành (Tối đa max_steps)
-        PipelineRunner->>AI2ThorEnv: Lấy quan sát RGB & Depth Map
-        AI2ThorEnv-->>PipelineRunner: Trả về dữ liệu ảnh
-        PipelineRunner->>YoloDetector: Yêu cầu tìm kiếm target (ví dụ: Cup)
-        Note over YoloDetector: Sử dụng mô hình YOLOv8 nhận diện offline
-        YoloDetector-->>PipelineRunner: Trả về Bounding Box & độ tự tin tốt nhất
-        PipelineRunner->>HeuristicBot: Hỏi hành động tiếp theo (Truyền BB & Depth)
-        Note over HeuristicBot: Căn chỉnh robot hướng về tâm BB và đo cự ly depth
-        HeuristicBot-->>PipelineRunner: Trả về Action (MoveAhead / RotateLeft / RotateRight / Pass)
-        PipelineRunner->>AI2ThorEnv: Thực thi hành động vào simulator
-        PipelineRunner->>PipelineRunner: Ghi nhận frame ảnh & ghi video debug
+    loop Mỗi bước workflow
+        AutonomyWorkflowRunner->>Environment: observe/reset
+        Environment-->>AutonomyWorkflowRunner: Observation RGB/Depth/PointCloud/Odom/TF
+        AutonomyWorkflowRunner->>GeometricSemanticPerception: process observation + target/question
+        GeometricSemanticPerception-->>AutonomyWorkflowRunner: PerceptionOutput
+        AutonomyWorkflowRunner->>SemanticGraphPlanner: plan with semantic costs and obstacle map
+        SemanticGraphPlanner-->>AutonomyWorkflowRunner: Plan / target waypoint / semantic costs
+        AutonomyWorkflowRunner->>GroundPathController: compute command
+        GroundPathController-->>AutonomyWorkflowRunner: /smb_arl/cmd/vel or AI2-THOR action
+        AutonomyWorkflowRunner->>Environment: execute command
     end
 ```
 
@@ -92,6 +90,13 @@ Trong lần chạy đầu tiên, hệ thống sẽ thực hiện các cơ chế 
    ```bash
    python main.py --detector vlm --target chair
    ```
+
+4. **Kiểm tra contract hospital/rosnav-arena 3.0**:
+   ```bash
+   python main.py --env-config configs/hospital_rosnav_env.yaml --target bed --max-steps 1
+   ```
+
+   Ở chế độ `live_execution: false`, adapter chỉ xác nhận topic contract và luồng module. Khi nối ROS thật, publish `geometry_msgs/Twist` tới `/smb_arl/cmd/vel` và subscribe các topic trong `configs/hospital_rosnav_env.yaml`.
 
 *Sau khi chạy, kết quả hình ảnh từng bước và video hành trình tự hành (`episode.mp4`) sẽ được lưu tự động tại thư mục `data/test_images/`.*
 

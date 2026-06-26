@@ -1,0 +1,35 @@
+# Hospital / rosnav-arena 3.0 compatible contract.
+# This adapter is ROS-ready: connect live_execution through rclpy/roslibpy when
+# the Gazebo + rosnav-arena stack is running.
+backend: rosnav_hospital
+world: hospital
+robot_namespace: smb_arl
+live_execution: false
+command_duration_s: 0.25
+publish_rate_hz: 10.0
+scene_objects_file: configs/hospital_scene_objects.yaml
+
+topics:
+  lidar_points: /smb_arl/lidar/points
+  rgb: /smb_arl/cam/rgb
+  depth: /smb_arl/cam/depth
+  depth_point_cloud: /smb_arl/cam/pc
+  odom: /smb_arl/odom
+  tf: /tf
+  clock: /clock
+  cmd_vel: /smb_arl/cmd/vel
+  downsampled_points: /smb_arl/lidar/points_downsampled
+  planner_path: /gbplanner_path
+
+docker:
+  compose_file: unified_autonomy_stack/docker-compose.ugv_sim.yml
+  sim_service: ros2_launch_ugv_sim
+  bridge_service: ros2_launch_ros1_bridge
+  planner_service: ros1_launch_gbplanner
+
+sources:
+  simulation: unified_autonomy_stack/workspaces/ws_sim/src/ugv_gz
+  robot_model: unified_autonomy_stack/workspaces/ws_sim/src/ugv_gz/resources/robots/smb_arl/model.sdf
+  perception_vlm: unified_autonomy_stack/workspaces/ws_vlm/src/detection_vlm
+  planning: unified_autonomy_stack/workspaces/ws_gbplanner/src
+  controller: unified_autonomy_stack/workspaces/ws_sim/src/ugv_gz/scripts/path_tracker.py

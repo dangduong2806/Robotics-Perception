@@ -1,3 +1,6 @@
+# Environment backend can be: ai2thor, rosnav_hospital
+backend: ai2thor
+
 # AI2-THOR configuration
 agentMode: default
 visibilityDistance: 1.5

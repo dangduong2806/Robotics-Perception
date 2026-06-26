@@ -1,0 +1,30 @@
+# Live ROS2 hospital/Gazebo execution config.
+# Run this inside the ROS2 simulation environment after Gazebo is already up.
+backend: rosnav_hospital
+world: hospital
+robot_namespace: smb_arl
+live_execution: true
+command_duration_s: 1.0
+publish_rate_hz: 10.0
+scene_objects_file: configs/hospital_scene_objects.yaml
+
+topics:
+  lidar_points: /smb_arl/lidar/points
+  rgb: /smb_arl/cam/rgb
+  depth: /smb_arl/cam/depth
+  depth_point_cloud: /smb_arl/cam/pc
+  odom: /smb_arl/odom
+  tf: /tf
+  clock: /clock
+  cmd_vel: /smb_arl/cmd/vel
+  downsampled_points: /smb_arl/lidar/points_downsampled
+  planner_path: /gbplanner_path
+
+docker:
+  compose_file: unified_autonomy_stack/docker-compose.ugv_sim.yml
+  sim_service: ros2_launch_ugv_sim
+
+sources:
+  simulation: unified_autonomy_stack/workspaces/ws_sim/src/ugv_gz
+  robot_model: unified_autonomy_stack/workspaces/ws_sim/src/ugv_gz/resources/robots/smb_arl/model.sdf
+  controller: unified_autonomy_stack/workspaces/ws_sim/src/ugv_gz/scripts/path_tracker.py

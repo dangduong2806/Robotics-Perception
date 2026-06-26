@@ -1,0 +1,375 @@
+
+Được. Đây là bản làm lại sạch, lọc bỏ các lệnh lỗi, không clone lại repo. Giả sử repo của bạn vẫn ở:
+
+~/document/AI_20K/project_VLM/github920/lisn_ws/src/tvss_nav
+
+1. Dọn Docker cũ nếu muốn làm lại
+
+Chạy ngoài container, trong WSL:
+
+docker ps -a
+
+Nếu có container cũ không cần nữa:
+
+docker rm -f $(docker ps -aq)
+
+Xóa image cũ:
+
+docker rmi -f lisn:noetic lisn:fixed
+
+Không bắt buộc xóa toàn bộ Docker system.
+
+2. Vào repo
+
+cd ~/document/AI_20K/project_VLM/github920/lisn_ws/src/tvss_nav
+
+3. Build image
+
+DOCKER_CONFIG=$HOME/.docker-lisn-empty docker build --progress=plain \
+  -t lisn:noetic \
+  -f Dockerfile.ros-noetic-lisn .
+
+Nếu chưa có Docker config tạm:
+
+mkdir -p ~/.docker-lisn-empty
+printf '{"auths":{}}\n' > ~/.docker-lisn-empty/config.json
+
+Rồi chạy lại lệnh build ở trên.
+
+4. Chạy container
+
+cd ~/document/AI_20K/project_VLM/github920/lisn_ws/src/tvss_nav
+
+WORKSPACE_ON_HOST=$HOME/document/AI_20K/project_VLM/github920/lisn_ws \
+WORKSPACE_IN_CONTAINER=/root/lisn_ws \
+IMAGE=lisn:noetic \
+bash docker/run_lisn_container.sh
+
+Sau lệnh này bạn sẽ vào container:
+
+root@docker-desktop:~/lisn_ws#
+
+5. Cài workspace LISN
+
+Trong container:
+
+source /opt/ros/noetic/setup.bash
+
+cd /root/lisn_ws/src/tvss_nav
+
+LISN_WS_DIR=/root/lisn_ws \
+LISN_REMOTE=file:///root/lisn_ws/src/tvss_nav \
+bash install_lisn_ws.sh
+
+Nếu build fail vì thiếu nlopt hoặc control-box-rst, cài luôn:
+
+apt update
+apt install -y ros-noetic-nlopt ros-noetic-control-box-rst ros-noetic-rtabmap-rviz-plugins
+
+Rồi build lại:
+
+cd /root/lisn_ws
+source /opt/ros/noetic/setup.bash
+catkin build --no-status --summarize
+
+Kết quả mong muốn:
+
+All 150 packages succeeded
+Failed: None
+Abandoned: None
+
+6. Cài dependency runtime nhẹ
+
+Không cài stable-baselines3, sb3-contrib, torch, wandb.
+
+Chỉ cài mấy cái nhẹ:
+
+apt update
+apt install -y \
+  python3-pydantic \
+  python3-watchdog \
+  python3-tk \
+  python3-yaml \
+  python3-rospkg
+
+7. Patch tránh kéo RL dependency nặng
+
+Patch rosnav_rl/__init__.py để chạy SFM-only không import cả RL stack:
+
+cd /root/lisn_ws
+
+python3 - <<'PY'
+from pathlib import Path
+
+p = Path("/root/lisn_ws/src/planners/rosnav/rosnav_rl/__init__.py")
+bak = p.with_suffix(".py.bak")
+if not bak.exists():
+    bak.write_text(p.read_text())
+
+p.write_text("""# Patched for LISN SFM-only simulation.
+# Avoid importing heavy RL model dependencies during task_generator startup.
+""")
+print("patched", p)
+PY
+
+Patch filewatcher.py:
+
+python3 - <<'PY'
+from pathlib import Path
+
+p = Path("/root/lisn_ws/src/arena/arena-rosnav/task_generator/scripts/filewatcher.py")
+s = p.read_text()
+
+if "from pathlib import Path" not in s:
+    s = s.replace("import os\n", "import os\nfrom pathlib import Path\n")
+
+old = """def observe(file: str, callback: watchdog.events.FileSystemEventHandler):
+    observer = watchdog.observers.Observer()
+    observer.schedule(
+        path=file,
+        event_handler=callback
+    )
+    observer.start()
+    return observer
+"""
+
+new = """def observe(file: str, callback: watchdog.events.FileSystemEventHandler):
+    path = Path(file)
+    if path.is_file():
+        path = path.parent
+    if not path.is_dir():
+        print(f"[filewatcher] skip non-directory path: {path}")
+        return None
+    observer = watchdog.observers.Observer()
+    observer.schedule(
+        path=str(path),
+        event_handler=callback
+    )
+    observer.start()
+    return observer
+"""
+
+if old not in s:
+    raise SystemExit("patch failed: block not matched")
+p.write_text(s.replace(old, new))
+print("patched filewatcher.py")
+PY
+
+hoặc nếu lỗi:
+python3 - <<'PY'
+from pathlib import Path
+
+p = Path("/root/lisn_ws/src/arena/arena-rosnav/task_generator/scripts/filewatcher.py")
+s = p.read_text()
+
+if "from pathlib import Path" not in s:
+    s = s.replace("import os\n", "import os\nfrom pathlib import Path\n")
+
+start = s.index("def observe(")
+end = s.index("\ndef safe_callback", start)
+
+new = '''def observe(file: str, callback: watchdog.events.FileSystemEventHandler):
+    path = Path(file)
+    if path.is_file():
+        path = path.parent
+    if not path.is_dir():
+        print(f"[filewatcher] skip non-directory path: {path}")
+        return None
+    observer = watchdog.observers.Observer()
+    observer.schedule(
+        path=str(path),
+        event_handler=callback
+    )
+    observer.start()
+    return observer
+
+'''
+
+s = s[:start] + new + s[end+1:]
+p.write_text(s)
+print("patched filewatcher.py")
+PY
+
+Build lại package liên quan:
+
+source /opt/ros/noetic/setup.bash
+source /root/lisn_ws/devel/setup.bash
+
+catkin build rosnav_rl task_generator --no-status --summarize
+
+source /root/lisn_ws/devel/setup.bash
+
+8. Kiểm tra package
+
+rospack profile
+
+rospack find tvss_nav
+rospack find arena_simulation_setup
+rospack find arena_bringup
+
+Cả 3 lệnh đều phải ra path.
+
+Thêm Bước 8.5: Lưu Image Sau Khi Fix
+
+Sau khi làm xong bước này:
+
+catkin build rosnav_rl task_generator --no-status --summarize
+source /root/lisn_ws/devel/setup.bash
+
+đừng thoát container. Mở terminal WSL khác, chạy:
+
+docker ps
+
+Tìm container đang chạy image lisn:noetic, ví dụ:
+
+CONTAINER ID   IMAGE        ...
+abc123456789   lisn:noetic  ...
+
+Commit nó thành image mới:
+
+docker commit abc123456789 lisn:sim
+
+Sau đó các lần sau vào container bằng image đã lưu:
+
+cd ~/document/AI_20K/project_VLM/github920/lisn_ws/src/tvss_nav
+
+WORKSPACE_ON_HOST=$HOME/document/AI_20K/project_VLM/github920/lisn_ws \
+WORKSPACE_IN_CONTAINER=/root/lisn_ws \
+IMAGE=lisn:sim \
+bash docker/run_lisn_container.sh
+
+
+Nên sửa guide thế này
+
+Ở bước 3, build image base:
+
+docker build --progress=plain \
+  -t lisn:noetic \
+  -f Dockerfile.ros-noetic-lisn .
+
+Sau khi fix xong, commit thành image final:
+
+docker commit <CONTAINER_ID> lisn:sim
+
+Từ đó về sau không dùng lisn:noetic nữa, dùng:
+
+IMAGE=lisn:sim
+
+9. Chạy hospital headless
+
+pkill -f gzserver || true
+pkill -f gzclient || true
+pkill -f roslaunch || true
+pkill -f rosmaster || true
+apt update
+apt install -y ros-noetic-velodyne-description ros-noetic-lms1xx ros-noetic-pointgrey-camera-description ros-noetic-hector-gazebo-plugins
+
+cd /root/lisn_ws
+
+python3 - <<'PY'
+from pathlib import Path
+
+p = Path("/root/lisn_ws/src/sfm_local_controller/src/sensor_interface.cpp")
+s = p.read_text()
+
+start = s.index("// void SFMSensorInterface::buildAgentsFromGSAM")
+end = s.index("\n\nvoid SFMSensorInterface::camInfoCb", start)
+
+block = s[start:end]
+block = "\n".join(
+    line[3:] if line.startswith("// ") else line[2:] if line.startswith("//") else line
+    for line in block.splitlines()
+)
+
+s = s[:start] + block + s[end:]
+p.write_text(s)
+print("uncommented buildAgentsFromGSAM")
+PY
+
+cd /root/lisn_ws
+
+python3 - <<'PY'
+from pathlib import Path
+
+p = Path("/root/lisn_ws/src/sfm_local_controller/src/sensor_interface.cpp")
+s = p.read_text()
+
+s = s.replace(
+    '    ag.category = cls;                      // 你要的 string 标签\n',
+    ''
+)
+
+s = s.replace(
+    '    float z_med = medianInVector(zs);\n',
+    '''    std::nth_element(zs.begin(), zs.begin() + zs.size() / 2, zs.end());
+    float z_med = zs[zs.size() / 2];
+'''
+)
+
+if "#include <algorithm>" not in s:
+    s = s.replace("#include", "#include <algorithm>\n#include", 1)
+
+p.write_text(s)
+print("patched category + median")
+PY
+
+cd /root/lisn_ws
+source /opt/ros/noetic/setup.bash
+source /root/lisn_ws/devel/setup.bash
+
+catkin clean -y sfm_local_controller mbf_costmap_nav move_base_flex
+catkin build sfm_local_controller mbf_costmap_nav move_base_flex --no-status --summarize
+
+source /root/lisn_ws/devel/setup.bash
+
+source /opt/ros/noetic/setup.bash
+source /root/lisn_ws/devel/setup.bash
+rospack profile
+rospack find velodyne_description
+pip3 install spicy filelock regex shapely typing_extensions
+pip3 install --upgrade pydantic
+source /opt/ros/noetic/setup.bash
+source /root/lisn_ws/devel/setup.bash
+roslaunch tvss_nav start_arena_sfm.launch \
+  simulator:=gazebo \
+  model:=jackal \
+  map_file:=hospital \
+  world_file:=hospital \
+  entity_manager:=pedsim \
+  local_planner:=sfm \
+  desired_resets:=1 \
+  record_data:=true \
+  headless:=2 \
+  show_rviz:=false
+
+Các warning kiểu này bỏ qua được:
+
+Package name "LfH" ...
+gazebo_ros_2Dmap_plugin ...
+XML Attribute[version] ...
+Gazebo classic reaches end-of-life ...
+Unable to add material[]
+
+Chỉ cần không còn:
+
+ModuleNotFoundError
+process has died
+Failed
+
+10. Nếu muốn xem Gazebo 3D
+
+Dừng headless bằng Ctrl+C, rồi chạy:
+
+roslaunch tvss_nav start_arena_sfm.launch \
+  simulator:=gazebo \
+  model:=jackal \
+  map_file:=hospital \
+  world_file:=hospital \
+  entity_manager:=pedsim \
+  local_planner:=sfm \
+  desired_resets:=1 \
+  record_data:=true \
+  headless:=0 \
+  show_rviz:=true
+
+Quan trọng nhất: đừng pip lại stable-baselines3/sb3-contrib/torch/wandb nếu mục tiêu chỉ là chạy hospital + sfm. Mình đã đưa patch để né chuỗi dependency RL nặng đó.

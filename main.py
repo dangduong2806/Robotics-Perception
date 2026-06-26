@@ -1,17 +1,18 @@
 import argparse
 import sys
-from src.env import AI2ThorEnv
-from src.perception import YoloDetector, VlmDetector
-from src.agent import HeuristicBot
-from src.pipeline import PipelineRunner
+from src.env import create_environment, load_env_config
+from src.navigation import GroundPathController
+from src.perception import GeometricSemanticPerception
+from src.pipeline import AutonomyWorkflowRunner
+from src.planning import SemanticGraphPlanner
 
 def main():
-    parser = argparse.ArgumentParser(description="Chạy quy trình tự hành AI2-THOR với YOLO hoặc VLM và Heuristic Bot.")
+    parser = argparse.ArgumentParser(description="Chạy workflow tự hành modular theo workflow.md.")
     parser.add_argument(
         "--env-config", 
         type=str, 
         default="configs/default_env.yaml",
-        help="Đường dẫn đến file cấu hình môi trường AI2-THOR."
+        help="Đường dẫn đến file cấu hình môi trường (AI2-THOR hoặc rosnav_hospital)."
     )
     parser.add_argument(
         "--yolo-config", 
@@ -29,14 +30,27 @@ def main():
         "--detector", 
         type=str, 
         default="yolo",
-        choices=["yolo", "vlm"],
-        help="Chọn mô hình detector nhận diện ('yolo' hoặc 'vlm')."
+        choices=["yolo", "vlm", "none"],
+        help="Chọn mô hình detector nhận diện ('yolo', 'vlm' hoặc 'none')."
     )
     parser.add_argument(
         "--target", 
         type=str, 
         default=None,
         help="Tên vật thể mục tiêu robot cần tiếp cận (ví dụ: cup, apple, bowl, vase)."
+    )
+    parser.add_argument(
+        "--mission-mode",
+        type=str,
+        default="explore",
+        choices=["explore", "inspect", "navigate"],
+        help="Chế độ nhiệm vụ cho planner."
+    )
+    parser.add_argument(
+        "--question",
+        type=str,
+        default=None,
+        help="Câu hỏi VQA/semantic reasoning nếu dùng module VLM."
     )
     parser.add_argument(
         "--max-steps", 
@@ -56,22 +70,36 @@ def main():
     # Khởi tạo các thành phần
     env = None
     try:
-        env = AI2ThorEnv(args.env_config)
+        env_config = load_env_config(args.env_config)
+        env = create_environment(env_config)
         
-        if args.detector == "vlm":
+        if args.detector == "none":
+            detector = None
+        elif args.detector == "vlm":
+            from src.perception import VlmDetector
+
             detector = VlmDetector(args.vlm_config)
         else:
+            from src.perception import YoloDetector
+
             detector = YoloDetector(args.yolo_config)
         
-        # Lấy chiều rộng ảnh từ cấu hình môi trường để cấu hình cho Bot căn giữa
-        image_width = env.config.get("width", 300)
-        agent = HeuristicBot(target_object=args.target, image_width=image_width)
+        semantic_costs = env.semantic_costs() if hasattr(env, "semantic_costs") else None
+        perception = GeometricSemanticPerception(detector=detector, semantic_costs=semantic_costs)
+        planner = SemanticGraphPlanner()
+        cmd_topic = env.status().topics.get("cmd_vel", "/smb_arl/cmd/vel")
+        controller = GroundPathController(cmd_topic=cmd_topic)
         
-        # Khởi tạo và chạy pipeline
-        runner = PipelineRunner(
+        runner = AutonomyWorkflowRunner(
             env=env,
-            detector=detector,
-            agent=agent,
+            perception=perception,
+            planner=planner,
+            controller=controller,
+            mission={
+                "target": args.target,
+                "mode": args.mission_mode,
+                "question": args.question,
+            },
             max_steps=args.max_steps,
             output_dir=args.output_dir
         )

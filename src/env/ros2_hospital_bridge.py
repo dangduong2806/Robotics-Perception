@@ -1,0 +1,130 @@
+import math
+import time
+from typing import Optional
+
+from src.core import ControlCommand, Observation, Pose2D
+
+
+class Ros2HospitalBridge:
+    """ROS2 IO boundary for the hospital Gazebo environment."""
+
+    def __init__(self, topics, node_name="c2_hospital_env", command_duration_s=0.25, publish_rate_hz=10.0):
+        try:
+            import rclpy
+            from geometry_msgs.msg import Twist
+            from nav_msgs.msg import Odometry
+            from sensor_msgs.msg import PointCloud2
+        except ImportError as exc:
+            raise ImportError(
+                "live_execution=true requires ROS2 Python packages. "
+                "Run this inside the ROS2/Gazebo environment and source the workspace, "
+                "for example: source /opt/ros/humble/setup.bash && source /workspace/install/setup.bash"
+            ) from exc
+
+        self.rclpy = rclpy
+        self.Twist = Twist
+        self.Odometry = Odometry
+        self.PointCloud2 = PointCloud2
+        self.topics = topics
+        self.command_duration_s = max(0.0, float(command_duration_s))
+        self.publish_rate_hz = max(1.0, float(publish_rate_hz))
+        self.latest_odom: Optional[Pose2D] = None
+        self.latest_point_cloud = None
+
+        if not self.rclpy.ok():
+            self.rclpy.init(args=None)
+
+        self.node = self.rclpy.create_node(node_name)
+        self.cmd_pub = self.node.create_publisher(self.Twist, self.topics["cmd_vel"], 10)
+        self.odom_sub = self.node.create_subscription(
+            self.Odometry,
+            self.topics["odom"],
+            self._on_odom,
+            10,
+        )
+        self.point_cloud_sub = self.node.create_subscription(
+            self.PointCloud2,
+            self.topics["lidar_points"],
+            self._on_point_cloud,
+            10,
+        )
+        self.node.get_logger().info(
+            f"ROS2 hospital bridge live: cmd_vel={self.topics['cmd_vel']}, "
+            f"odom={self.topics['odom']}, lidar={self.topics['lidar_points']}"
+        )
+
+    def observe(self):
+        self.spin_once(timeout_sec=0.05)
+        return Observation(
+            rgb=None,
+            depth=None,
+            point_cloud=self.latest_point_cloud,
+            odom=self.latest_odom or Pose2D(),
+            tf={},
+            raw={
+                "ros2_live": True,
+                "has_odom": self.latest_odom is not None,
+                "has_point_cloud": self.latest_point_cloud is not None,
+            },
+            topics=self.topics,
+        )
+
+    def execute(self, command: ControlCommand):
+        twist = self.Twist()
+        twist.linear.x = float(command.linear_x)
+        twist.angular.z = float(command.angular_z)
+
+        deadline = time.monotonic() + self.command_duration_s
+        sleep_s = 1.0 / self.publish_rate_hz
+        published = 0
+
+        if self.command_duration_s <= 0:
+            self.cmd_pub.publish(twist)
+            published = 1
+            self.spin_once(timeout_sec=0.01)
+        else:
+            while time.monotonic() < deadline:
+                self.cmd_pub.publish(twist)
+                published += 1
+                self.spin_once(timeout_sec=0.0)
+                time.sleep(sleep_s)
+
+        return self.observe(), {
+            "ros2_live": True,
+            "cmd_vel_topic": self.topics["cmd_vel"],
+            "linear_x": command.linear_x,
+            "angular_z": command.angular_z,
+            "published_messages": published,
+            "command_duration_s": self.command_duration_s,
+        }
+
+    def stop(self):
+        if not hasattr(self, "cmd_pub"):
+            return
+        twist = self.Twist()
+        self.cmd_pub.publish(twist)
+        self.spin_once(timeout_sec=0.05)
+
+    def close(self):
+        if not hasattr(self, "node"):
+            return
+        self.stop()
+        self.node.destroy_node()
+
+    def spin_once(self, timeout_sec=0.0):
+        self.rclpy.spin_once(self.node, timeout_sec=timeout_sec)
+
+    def _on_odom(self, msg):
+        q = msg.pose.pose.orientation
+        yaw = math.atan2(
+            2.0 * (q.w * q.z + q.x * q.y),
+            1.0 - 2.0 * (q.y * q.y + q.z * q.z),
+        )
+        self.latest_odom = Pose2D(
+            x=float(msg.pose.pose.position.x),
+            y=float(msg.pose.pose.position.y),
+            yaw=float(yaw),
+        )
+
+    def _on_point_cloud(self, msg):
+        self.latest_point_cloud = msg

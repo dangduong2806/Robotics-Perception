@@ -1,0 +1,54 @@
+# Editable hospital scene semantics for the rosnav_hospital workflow.
+# Add/remove objects here instead of hard-coding labels in perception/planning.
+#
+# pose is map-frame x/y/yaw in meters/radians when a known simulated object
+# has a fixed pose. Leave pose empty for dynamic or detector-only classes.
+objects:
+  - label: person
+    category: dynamic_obstacle
+    aliases: [human, patient, staff, nurse, doctor]
+    semantic_cost: 5.0
+    safety_radius_m: 1.0
+    movable: true
+
+  - label: bed
+    category: clinical_furniture
+    aliases: [hospital_bed, patient_bed]
+    semantic_cost: 2.5
+    safety_radius_m: 0.8
+    movable: false
+
+  - label: door
+    category: passage
+    aliases: [entrance, doorway, exit]
+    semantic_cost: 0.8
+    safety_radius_m: 0.4
+    movable: false
+
+  - label: cart
+    category: dynamic_obstacle
+    aliases: [trolley, medical_cart, wheelchair]
+    semantic_cost: 3.5
+    safety_radius_m: 0.8
+    movable: true
+
+  - label: chair
+    category: furniture
+    aliases: [seat, waiting_chair]
+    semantic_cost: 2.0
+    safety_radius_m: 0.6
+    movable: false
+
+  - label: corridor
+    category: traversable_region
+    aliases: [hallway, hall]
+    semantic_cost: 0.5
+    safety_radius_m: 0.0
+    movable: false
+
+  - label: obstacle
+    category: geometric_obstacle
+    aliases: [unknown_obstacle, clutter]
+    semantic_cost: 4.0
+    safety_radius_m: 0.8
+    movable: false
