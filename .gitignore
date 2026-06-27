@@ -26,3 +26,9 @@ build/
 # data
 /data/test_images/*.jpg
 /data/test_images/*.png
+
+# ROS 2 Workspaces
+unified_autonomy_stack/**/install/
+unified_autonomy_stack/**/log/
+unified_autonomy_stack/**/build/
+.catkin_workspace
