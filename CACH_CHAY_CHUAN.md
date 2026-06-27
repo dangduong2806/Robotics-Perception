@@ -39,5 +39,7 @@ docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec 
 ```
 
 **Lưu ý:**
-- Bắt buộc phải dùng `--detector vlm` thì VLM (Qwen2-VL) mới được kích hoạt.
-- Việc robot báo "Chưa có RGB live từ ROS adapter" ở những lần chạy trước là do lỗi mất Camera ở thế giới ảo (như đã giải thích ở trên). Bây giờ Camera đã hoạt động, VLM sẽ nhận được ảnh bình thường!
+- Bắt buộc phải dùng `--detector vlm` thì VLM (`Qwen2.5-VL-72B-Instruct`) mới được kích hoạt.
+- Trong quá trình chạy, nếu VLM không nhìn thấy giường (0 detections), robot sẽ tự động xoay quanh trục (Spin) để quét camera ra các hướng khác nhau xung quanh phòng. Khi phát hiện ra giường, nó sẽ ngừng xoay và phóng thẳng tới mục tiêu với tốc độ 1.5 m/s.
+- Camera góc nhìn từ trên cao (Global Camera) giờ đây đã được gắn liền lên đỉnh đầu robot, giúp bạn luôn có một góc nhìn trực diện theo hướng đi của robot!
+- **Theo dõi Log VLM:** Toàn bộ nội dung Prompt gửi cho VLM và Response trả về ở mỗi bước sẽ được tự động lưu lại vào file `/tmp/c2_hospital_live/vlm_interactions.log`. Bạn có thể mở file này ra để đối chiếu xem VLM suy luận đúng sai thế nào.

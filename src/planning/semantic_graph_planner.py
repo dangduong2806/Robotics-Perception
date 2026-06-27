@@ -70,8 +70,8 @@ class SemanticGraphPlanner:
             )
 
         return Plan(
-            waypoints=[Pose2D(x=1.0, y=0.0, yaw=0.0)],
-            target_waypoint=Pose2D(x=1.0, y=0.0, yaw=0.0),
+            waypoints=[Pose2D(x=0.0, y=0.0, yaw=0.8)],
+            target_waypoint=Pose2D(x=0.0, y=0.0, yaw=0.8),
             semantic_costs=self._semantic_costs(perception),
             mode=mission.get("mode", "explore"),
             reason="explore_frontier",

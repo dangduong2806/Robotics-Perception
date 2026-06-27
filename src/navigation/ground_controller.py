@@ -35,10 +35,14 @@ class GroundPathController:
                     metadata={"reason": "align_target"},
                 )
 
+        # Use planner's target waypoint if available
+        cmd_x = self.linear_speed if plan.waypoints and plan.waypoints[0].x > 0 else 0.0
+        cmd_z = plan.waypoints[0].yaw if plan.waypoints else 0.0
+
         return ControlCommand(
-            linear_x=self.linear_speed,
-            angular_z=0.0,
-            discrete_action="MoveAhead",
+            linear_x=cmd_x,
+            angular_z=cmd_z,
+            discrete_action="MoveAhead" if cmd_x > 0 else "RotateLeft",
             topic=self.cmd_topic,
             metadata={"reason": plan.reason},
         )

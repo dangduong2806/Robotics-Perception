@@ -155,3 +155,52 @@
 **Giải quyết:**
 - Thêm rule loại trừ (ignore) các thư mục `build/`, `install/`, `log/` của ROS 2 vào file `.gitignore` để không push rác sinh ra trong quá trình biên dịch, chỉ giữ lại source code quan trọng.
 - Tạo file `CACH_CHAY_CHUAN.md` ghi lại toàn bộ thao tác đúng để khởi động Simulator và bật Camera, tránh các lệnh lỗi.
+
+---
+
+## 7. Điều chỉnh Camera và Tọa độ (UI & Góc nhìn)
+**Lý do thực hiện:** Người dùng muốn góc nhìn thứ nhất rộng hơn, góc nhìn thứ 3 bao quát từ trên cao, và robot xoay mặt 90 độ sang phải khi vừa xuất hiện.
+**Giải quyết:**
+- **Mở rộng FOV Camera:** Sửa file `unified_autonomy_stack/workspaces/ws_sim/src/ugv_gz/resources/robots/smb_arl/model.sdf`. Tăng `horizontal_fov` từ 1.5 lên 2.2 và độ phân giải lên 1280x720 để góc nhìn rộng giống UI thiết kế.
+- **Dịch chuyển Global Camera:** Sửa file `unified_autonomy_stack/workspaces/ws_sim/src/subt_cave_sim/worlds/hospital.sdf`. Cập nhật thẻ `<pose>` của `global_camera_model` thành `0 15 10.0 0 1.570796 0` (đưa ra giữa bản đồ Y=15, nâng cao 10m nhìn thẳng xuống).
+- **Xoay Robot 90 độ:** Sửa file `unified_autonomy_stack/workspaces/robot_bringup/launch/ros2/ugv_sim.launch.xml`. Cập nhật `arg name="Y" default="-1.570796"` (đổi Yaw sang -90 độ).
+
+## 8. Khắc phục lỗi VLM không nhận được hình ảnh (0 detections)
+**Lý do thực hiện:** Dù Camera Gazebo đã hoạt động, `main.py` vẫn báo `ℹ️ Chưa có RGB live từ ROS adapter`, dẫn đến VLM không có ảnh để nhận diện.
+**Giải quyết:**
+- Mặc định file `src/env/ros2_hospital_bridge.py` bị code cứng `rgb=None` và không hề subscribe vào topic ảnh.
+- Tôi đã import `cv_bridge` và `sensor_msgs.msg.Image`, tạo `rgb_sub` lắng nghe topic `/smb_arl/cam/rgb`.
+- Thêm một luồng chạy ngầm (`threading.Thread`) với `SingleThreadedExecutor` để liên tục drain (xử lý) các message trong queue của ROS 2. Nhờ vậy, ảnh RGB và Odom mới nhất luôn được cập nhật cho `main.py` thay vì bị nghẽn ở hàm `spin_once`.
+
+## 9. Khắc phục lỗi Robot đi quá chậm và không bám theo VLM
+**Lý do thực hiện:** Dù có ảnh, robot vẫn lết đi thẳng cực kỳ chậm (0.25 m/s) và không hề bẻ lái hướng tới vật thể do VLM tìm ra.
+**Giải quyết:**
+- **Sửa Logic Planning:** Robot `smb_arl` không có camera chiều sâu nên biến `distance_m` luôn là None. File `src/planning/semantic_graph_planner.py` cũ không xử lý được việc này và trả về lệnh đi thẳng. Tôi đã sửa lại để tính toán độ lệch tâm của Bounding Box (X) so với tâm màn hình, từ đó bẻ lái `target_yaw` tương ứng. Thêm logic dừng lại khi diện tích Bounding Box đủ lớn (width > 600) thay cho camera chiều sâu.
+- **Tăng tốc độ:** Sửa file `src/navigation/ground_controller.py`, tăng `linear_speed` lên 1.5 và `angular_speed` lên 1.0.
+
+## 10. Đổi cấu hình VLM
+**Giải quyết:** Sửa file `configs/vlm_config.yaml` từ `google/gemma-3n-E4B-it` sang `Qwen/Qwen2-VL-7B-Instruct` để đảm bảo API hỗ trợ tốt tác vụ Vision.
+
+---
+
+## 11. Gắn Global Camera trực tiếp lên Robot
+**Lý do thực hiện:** Người dùng muốn góc nhìn bao quát từ trên cao phải di chuyển theo vị trí thực tế của robot thay vì đứng yên một chỗ, đồng thời hướng "phía trước" của robot luôn phải hướng lên phía trên cùng của camera.
+**Giải quyết:**
+- Xóa cụm `<model name="global_camera_model">` tĩnh trong `hospital.sdf`.
+- Gắn trực tiếp `<sensor name="global_cam">` vào `base_link` của robot trong file `smb_arl/model.sdf`. Cấu hình `Z=15.0` (cao 15m) và `Pitch=1.570796` (cúi 90 độ xuống mặt đất). Khi robot di chuyển hay xoay hướng, camera này sẽ đi theo và xoay theo.
+- Cập nhật topic bridge trong `ugv_topics.launch.xml` để kết nối ảnh từ topic mới của robot sang `/global_camera/image`.
+
+## 12. Nâng cấp thuật toán Khám phá (Explore) của Robot
+**Lý do thực hiện:** VLM trước đó báo `0 detections` vì góc xuất phát đối diện tường (không có giường). Tuy nhiên robot lại di chuyển thẳng một cách mù quáng và đâm vào tường khiến Odom không đổi (bị kẹt).
+**Giải quyết:**
+- Chỉnh sửa `src/planning/semantic_graph_planner.py`: Khi ở chế độ khám phá (`explore_frontier`) và chưa nhìn thấy đích, robot sẽ đặt mục tiêu `yaw=0.8` để **xoay tròn tại chỗ** thay vì đi thẳng.
+- Chỉnh sửa `src/navigation/ground_controller.py`: Ép Ground Controller nhận và thực thi các tọa độ xoay từ Planner (trước đây nó bị khóa cứng ở mức đi thẳng `angular_z=0.0`). Nhờ việc tự xoay này, camera sẽ quét xung quanh phòng cho đến khi tìm thấy giường.
+
+---
+
+## 13. Thêm Log lưu lại toàn bộ Input/Output của VLM mỗi step
+**Lý do thực hiện:** Người dùng muốn theo dõi và debug xem chính xác hệ thống đã gửi câu lệnh (prompt) gì cho VLM, truyền ảnh kích thước bao nhiêu, và VLM đã trả về chuỗi JSON hay tọa độ nào ở mỗi step.
+**Giải quyết:**
+- Chỉnh sửa file `src/perception/vlm_detector.py`.
+- Thêm đoạn code tự động ghi vào file `/tmp/c2_hospital_live/vlm_interactions.log` mỗi khi VLM được gọi.
+- File log sẽ lưu lại Thời gian (Timestamp), Model đang dùng, Target (vật thể cần tìm), Nội dung Prompt và toàn bộ nguyên văn câu trả lời (Response) của VLM để dễ dàng đối chiếu.

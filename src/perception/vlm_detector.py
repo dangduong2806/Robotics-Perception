@@ -68,6 +68,22 @@ class VlmDetector(BaseDetector):
                 model_id=self.model_id
             )
             
+            # 3.5 Log the interaction
+            try:
+                os.makedirs("/tmp/c2_hospital_live", exist_ok=True)
+                with open("/tmp/c2_hospital_live/vlm_interactions.log", "a", encoding="utf-8") as log_file:
+                    import datetime
+                    ts = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                    log_file.write(f"\n[{ts}] ===== VLM INTERACTION =====\n")
+                    log_file.write(f"MODEL: {self.model_id}\n")
+                    log_file.write(f"TARGET: {target_name}\n")
+                    log_file.write(f"PROMPT:\n{prompt}\n")
+                    log_file.write(f"----- VLM RESPONSE -----\n")
+                    log_file.write(f"{response_text}\n")
+                    log_file.write("======================================\n")
+            except Exception as log_e:
+                print(f"⚠️ Could not write VLM log: {log_e}")
+            
             # 4. Parse response coordinates
             box, confidence = self.parse_vlm_response(response_text, width, height)
             return box, confidence
