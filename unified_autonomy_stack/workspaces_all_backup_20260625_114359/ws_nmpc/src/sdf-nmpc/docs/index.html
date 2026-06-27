@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>SDF-NMPC – Project Page</title>
+    <meta name="viewport" c`ontent="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="style.css">
+    <meta name="description"
+        content="Neural NMPC for mapless, collision-free aerial robot navigation using learned SDFs from range sensing, validated in simulation and real-world forest experiments.">
+    <meta name="keywords" content="robotics, drones, signed distance field, collision avoidance, mpc, nmpc, sdf-nmpc">
+    <meta name="author" content="Martin Jacquet, Marvin Harms, Kostas Alexis">
+    <link rel="canonical" href="https://ntnu-arl.github.io/sdf-nmpc/">
+
+    <meta property="og:title" content="Your Paper Title">
+    <meta property="og:description" content="Short description of the paper.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://ntnu-arl.github.io/sdf-nmpc/">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org/",
+      "@type": "ScholarlyArticle",
+      "name": "Neural NMPC through Signed Distance Field Encoding for Collision Avoidance",
+      "author": [
+        { "@type": "Person", "name": "Martin Jacquet" },
+        { "@type": "Person", "name": "Marvin Harms" }
+        { "@type": "Person", "name": "Kostas Alexis" }
+      ],
+      "url": "https://ntnu-arl.github.io/sdf-nmpc/",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    }
+    </script>
+</head>
+
+<body>
+    <main class="page">
+        <article class="card">
+            <header>
+                <h1 class="paper-title">Neural NMPC through Signed Distance Field Encoding for Collision Avoidance</h1>
+                <p class="authors">Martin Jacquet, Marvin Harms, Kostas Alexis</p>
+                <p class="institution">Norwegian University of Science and Technology</p>
+            </header>
+
+            <nav class="links">
+                <a href="https://github.com/ntnu-arl/sdf-nmpc" target="_blank" rel="noopener" class="btn">
+                    <img src="media/github_logo.png" alt="GitHub logo" class="btn-icon">
+                    GitHub
+                </a>
+
+                <a href="http://arxiv.org/abs/2511.21312" target="_blank" rel="noopener" class="btn">
+                    <img src="media/arxiv_logo.png" alt="arXiv logo" class="btn-icon">
+                </a>
+            </nav>
+
+            <section aria-labelledby="video-title">
+                <h2 id="video-title" class="section-title">Video Presentation</h2>
+                <div class="video-wrapper">
+                    <iframe width="560" height="315" src="https://www.youtube.com/embed/OO2P4N0drGc?si=gtjkYgQbQT82Qtzy"
+                        title="YouTube video player" frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
+                    </iframe>
+                </div>
+            </section>
+
+            <section aria-labelledby="abstract-title">
+                <h2 id="abstract-title" class="section-title">Abstract</h2>
+                <div class="abstract">
+                    <p>
+                        This paper introduces a neural Nonlinear Model Predictive Control (NMPC) framework for mapless,
+                        collision-free
+                        navigation in unknown environments with Aerial Robots, using onboard range sensing. We leverage
+                        deep neural networks to
+                        encode a single range image, capturing all the available information about the environment, into
+                        a Signed Distance
+                        Function (SDF). The proposed neural architecture consists of two cascaded networks: a
+                        convolutional encoder that
+                        compresses the input image into a low-dimensional latent vector, and a Multi-Layer Perceptron
+                        that approximates the
+                        corresponding spatial SDF. This latter network parametrizes an explicit position constraint used
+                        for collision
+                        avoidance, which is embedded in a velocity-tracking NMPC that outputs thrust and attitude
+                        commands to the robot. First,
+                        a theoretical analysis of the contributed NMPC is conducted, verifying recursive feasibility and
+                        stability properties
+                        under fixed observations. Subsequently, we evaluate the open-loop performance of the
+                        learning-based components as well as the closed-loop performance of the controller in
+                        simulations and experiments. The simulation study includes an ablation study, comparisons with
+                        two state-of-the-art local navigation methods, and an assessment of the resilience to drifting
+                        odometry. The real-world experiments are conducted in forest environments, demonstrating that
+                        the neural NMPC effectively performs collision avoidance in cluttered settings against an
+                        adversarial reference velocity input and
+                        drifting position estimates.
+                    </p>
+                </div>
+            </section>
+
+            <section aria-labelledby="graphical-abstract-title">
+                <h2 id="graphical-abstract-title" class="section-title">Graphical Abstract</h2>
+                <figure class="graphical-abstract">
+                    <img src="media/overview_diag.jpg" alt="Graphical abstract">
+                </figure>
+            </section>
+
+            <section aria-labelledby="bibtex-title">
+                <h2 id="bibtex-title" class="section-title">BibTeX</h2>
+
+                <pre class="bibtex-block"><code>@ARTICLE{jacquet2025neural,
+    AUTHOR={Jacquet, Martin and Harms, Marvin and Alexis, Kostas},
+    TITLE={Neural {NMPC} through Signed Distance Field Encoding for Collision Avoidance},
+    JOURNAL={The International Journal of Robotics Research},
+    YEAR={2025},
+    DOI={10.1177/02783649251401223},
+}</code></pre>
+            </section>
+
+            <footer class="footer">
+
+                <div class="footer-left">
+                    <a href="https://www.autonomousrobotslab.com/" target="_blank" rel="noopener">
+                        <img src="media/arl_logo_transparent_bg.png" alt="Lab Logo" class="lab-logo">
+                    </a>
+                </div>
+
+                <div class="footer-right">
+                    <p>Paper License: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC-BY
+                            4.0</a></p>
+                    <p>Code License: <a href="https://opensource.org/licenses/BSD-3-Clause"
+                            target="_blank">BSD-3-Clause</a></p>
+                </div>
+            </footer>
+        </article>
+    </main>
+</body>
+
+</html>

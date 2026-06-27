@@ -1,0 +1,50 @@
+%YAML 1.2
+---
+launch:
+# Python environment path
+- arg:
+    name: python_env
+    default: /root/detection_vlm_env/bin/python3
+    description: Path to Python executable in virtualenv
+
+# Configuration file path
+- arg:
+    name: config_path
+    default: $(find-pkg-share detection_vlm_ros)/config/reasoning_vlm.yaml
+    description: Path to the configuration file
+
+- arg:
+    name: system_prompt_path
+    default: $(find-pkg-share detection_vlm_ros)/prompts/reasoning_system_prompt.txt
+    description: Path to the system prompt file
+
+- arg:
+    name: verbose
+    default: "false"
+    description: Enable verbose node logging
+
+# Topics
+- arg:
+    name: input_image_topic
+    default: /cam_front/image_raw/compressed
+    description: Input image topic
+
+
+- node:
+    pkg: detection_vlm_ros
+    exec: reasoning_vlm_node.py
+    name: reasoning_vlm_node
+    namespace: reasoning_vlm
+    output: screen
+    launch-prefix: $(var python_env)
+    on_exit: shutdown
+    param:
+    - name: "config_path"
+      value: "$(var config_path)"
+      type: str
+    - name: config
+      value: '{vlm: {system_prompt_path: $(var system_prompt_path)}, verbose: $(var verbose)}'
+      type: str
+    remap:
+    - from: "/reasoning_vlm/input_image"
+      to: "$(var input_image_topic)"

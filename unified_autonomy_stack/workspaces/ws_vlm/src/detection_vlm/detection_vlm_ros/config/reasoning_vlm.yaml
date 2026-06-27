@@ -1,0 +1,22 @@
+---
+vlm:
+  type: openai
+  client_config:
+    model: gpt-5 
+
+# Q&A prompt
+prompt: "Are the exits of this environment obstructed?" 
+# Image subscription parameters
+worker:
+  min_separation_s: 40.0
+compressed_image: True
+
+# Visualization parameters
+overlay_alpha: 0.3
+footer_height: 80
+
+# Others
+overlay: True
+runtime_logging_enabled: False
+runtime_log_file: /tmp/reasoning_vlm_runtimes.csv
+verbose: False
