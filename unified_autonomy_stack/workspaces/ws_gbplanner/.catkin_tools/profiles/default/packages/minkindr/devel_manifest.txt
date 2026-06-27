@@ -1,0 +1,4 @@
+misc/minkindr/minkindr
+/workspace/devel/.private/minkindr/share/minkindr/cmake/minkindrConfig.cmake /workspace/devel/share/minkindr/cmake/minkindrConfig.cmake
+/workspace/devel/.private/minkindr/share/minkindr/cmake/minkindrConfig-version.cmake /workspace/devel/share/minkindr/cmake/minkindrConfig-version.cmake
+/workspace/devel/.private/minkindr/lib/pkgconfig/minkindr.pc /workspace/devel/lib/pkgconfig/minkindr.pc

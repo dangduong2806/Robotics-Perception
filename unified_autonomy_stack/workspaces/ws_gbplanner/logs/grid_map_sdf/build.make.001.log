@@ -1,0 +1,5 @@
+[35m[1mScanning dependencies of target grid_map_sdf[0m
+[ 33%] [32mBuilding CXX object CMakeFiles/grid_map_sdf.dir/src/SignedDistance2d.cpp.o[0m
+[ 66%] [32mBuilding CXX object CMakeFiles/grid_map_sdf.dir/src/SignedDistanceField.cpp.o[0m
+[100%] [32m[1mLinking CXX shared library /workspace/devel/.private/grid_map_sdf/lib/libgrid_map_sdf.so[0m
+[100%] Built target grid_map_sdf

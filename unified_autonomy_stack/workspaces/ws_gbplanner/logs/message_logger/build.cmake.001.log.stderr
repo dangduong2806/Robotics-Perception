@@ -1,0 +1,13 @@
+CMake Error: File /workspace/src/misc/message_logger/include/message_logger/log/log_messages_backend_config.hpp.in does not exist.
+[31m[1mCMake Error[0m at /workspace/src/misc/message_logger/CMakeLists.txt:24 (configure_file):
+  configure_file Problem configuring file
+
+
+[31m[1mCMake Error[0m at /opt/ros/noetic/share/catkin/cmake/catkin_package.cmake:300 (message):
+  catkin_package() absolute include dir
+  '/workspace/devel/.private/message_logger/include' does not exist
+[36mCall Stack (most recent call first):[0m
+  /opt/ros/noetic/share/catkin/cmake/catkin_package.cmake:102 (_catkin_package)
+  CMakeLists.txt:35 (catkin_package)
+
+

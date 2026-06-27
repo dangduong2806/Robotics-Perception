@@ -1,0 +1,1 @@
+/workspace/devel/.private/kindr_msgs/lib/python3/dist-packages/kindr_msgs/msg/__init__.py

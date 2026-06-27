@@ -1,0 +1,1 @@
+/workspace/devel/.private/planner_semantic_msgs/share/gennodejs/ros/planner_semantic_msgs/msg/SemanticPolygon.js

@@ -1,0 +1,9 @@
+mapping/voxblox/voxblox
+/workspace/devel/.private/voxblox/share/voxblox/cmake/voxbloxConfig-version.cmake /workspace/devel/share/voxblox/cmake/voxbloxConfig-version.cmake
+/workspace/devel/.private/voxblox/share/voxblox/cmake/voxbloxConfig.cmake /workspace/devel/share/voxblox/cmake/voxbloxConfig.cmake
+/workspace/devel/.private/voxblox/share/voxblox/cmake/voxblox-extras.cmake /workspace/devel/share/voxblox/cmake/voxblox-extras.cmake
+/workspace/devel/.private/voxblox/lib/libvoxblox_proto.so /workspace/devel/lib/libvoxblox_proto.so
+/workspace/devel/.private/voxblox/lib/libvoxblox.so /workspace/devel/lib/libvoxblox.so
+/workspace/devel/.private/voxblox/lib/pkgconfig/voxblox.pc /workspace/devel/lib/pkgconfig/voxblox.pc
+/workspace/devel/.private/voxblox/lib/voxblox/test_load_esdf /workspace/devel/lib/voxblox/test_load_esdf
+/workspace/devel/.private/voxblox/lib/voxblox/tsdf_to_esdf /workspace/devel/lib/voxblox/tsdf_to_esdf

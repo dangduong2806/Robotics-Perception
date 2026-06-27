@@ -1,0 +1,8 @@
+prefix=/workspace/devel/.private/pci_general
+
+Name: pci_general
+Description: Description of pci_general
+Version: 0.0.0
+Cflags: -I/workspace/src/exploration/pci_general/include
+Libs: -L${prefix}/lib -lpci_general
+Requires: trajectory_msgs mav_msgs planner_msgs planner_control_interface

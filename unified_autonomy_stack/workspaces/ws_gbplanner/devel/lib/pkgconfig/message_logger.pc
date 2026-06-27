@@ -1,0 +1,1 @@
+/workspace/devel/.private/message_logger/lib/pkgconfig/message_logger.pc

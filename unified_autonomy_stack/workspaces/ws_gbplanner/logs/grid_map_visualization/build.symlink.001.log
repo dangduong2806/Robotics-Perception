@@ -1,0 +1,4 @@
+Symlinking /workspace/devel/share/grid_map_visualization/cmake/grid_map_visualizationConfig-version.cmake
+Symlinking /workspace/devel/share/grid_map_visualization/cmake/grid_map_visualizationConfig.cmake
+Symlinking /workspace/devel/lib/grid_map_visualization/grid_map_visualization
+Symlinking /workspace/devel/lib/pkgconfig/grid_map_visualization.pc

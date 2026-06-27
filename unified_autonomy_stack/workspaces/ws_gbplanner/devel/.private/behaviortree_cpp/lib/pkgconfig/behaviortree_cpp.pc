@@ -1,0 +1,8 @@
+prefix=/workspace/devel/.private/behaviortree_cpp
+
+Name: behaviortree_cpp
+Description: Description of behaviortree_cpp
+Version: 4.7.0
+Cflags: -I/workspace/src/exploration/BehaviorTree.CPP/include
+Libs: -L${prefix}/lib -lbehaviortree_cpp
+Requires: roslib

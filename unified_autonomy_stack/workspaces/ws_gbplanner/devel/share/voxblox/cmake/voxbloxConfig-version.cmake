@@ -1,0 +1,1 @@
+/workspace/devel/.private/voxblox/share/voxblox/cmake/voxbloxConfig-version.cmake

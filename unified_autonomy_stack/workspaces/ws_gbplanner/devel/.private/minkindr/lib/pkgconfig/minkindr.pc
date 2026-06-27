@@ -1,0 +1,8 @@
+prefix=/workspace/devel/.private/minkindr
+
+Name: minkindr
+Description: Description of minkindr
+Version: 1.0.0
+Cflags: -I/workspace/src/misc/minkindr/minkindr/include
+Libs: -L${prefix}/lib 
+Requires: 

@@ -1,0 +1,8 @@
+prefix=/workspace/devel/.private/numpy_eigen
+
+Name: numpy_eigen
+Description: Description of numpy_eigen
+Version: 0.0.1
+Cflags: -I/workspace/src/misc/numpy_eigen/include
+Libs: -L${prefix}/lib 
+Requires: catkin_boost_python_buildtool eigen_catkin

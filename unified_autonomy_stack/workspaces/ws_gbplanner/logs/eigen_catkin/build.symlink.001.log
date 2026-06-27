@@ -1,0 +1,4 @@
+Symlinking /workspace/devel/share/eigen_catkin/cmake/eigen-extras.cmake
+Symlinking /workspace/devel/share/eigen_catkin/cmake/eigen_catkinConfig-version.cmake
+Symlinking /workspace/devel/share/eigen_catkin/cmake/eigen_catkinConfig.cmake
+Symlinking /workspace/devel/lib/pkgconfig/eigen_catkin.pc

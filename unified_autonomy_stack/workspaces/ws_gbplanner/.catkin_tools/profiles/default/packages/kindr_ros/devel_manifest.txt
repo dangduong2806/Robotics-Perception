@@ -1,0 +1,4 @@
+misc/kindr_ros/kindr_ros
+/workspace/devel/.private/kindr_ros/share/kindr_ros/cmake/kindr_rosConfig.cmake /workspace/devel/share/kindr_ros/cmake/kindr_rosConfig.cmake
+/workspace/devel/.private/kindr_ros/share/kindr_ros/cmake/kindr_rosConfig-version.cmake /workspace/devel/share/kindr_ros/cmake/kindr_rosConfig-version.cmake
+/workspace/devel/.private/kindr_ros/lib/pkgconfig/kindr_ros.pc /workspace/devel/lib/pkgconfig/kindr_ros.pc

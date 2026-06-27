@@ -1,0 +1,6 @@
+Symlinking /workspace/devel/lib/libelevation_mapping_pcl_types.so
+Symlinking /workspace/devel/lib/libelevation_mapping_library.so
+Symlinking /workspace/devel/lib/pkgconfig/elevation_mapping.pc
+Symlinking /workspace/devel/lib/elevation_mapping/elevation_mapping
+Symlinking /workspace/devel/share/elevation_mapping/cmake/elevation_mappingConfig.cmake
+Symlinking /workspace/devel/share/elevation_mapping/cmake/elevation_mappingConfig-version.cmake

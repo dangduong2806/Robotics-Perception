@@ -1,0 +1,1 @@
+/workspace/devel/.private/minkindr_conversions/lib/pkgconfig/minkindr_conversions.pc

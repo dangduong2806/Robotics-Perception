@@ -1,0 +1,10 @@
+Symlinking /workspace/devel/share/voxblox_ros/cmake/voxblox_rosConfig.cmake
+Symlinking /workspace/devel/share/voxblox_ros/cmake/voxblox_rosConfig-version.cmake
+Symlinking /workspace/devel/lib/libvoxblox_ros.so
+Symlinking /workspace/devel/lib/pkgconfig/voxblox_ros.pc
+Symlinking /workspace/devel/lib/voxblox_ros/intensity_server
+Symlinking /workspace/devel/lib/voxblox_ros/voxblox_eval
+Symlinking /workspace/devel/lib/voxblox_ros/esdf_server
+Symlinking /workspace/devel/lib/voxblox_ros/tsdf_server
+Symlinking /workspace/devel/lib/voxblox_ros/visualize_tsdf
+Symlinking /workspace/devel/lib/voxblox_ros/simulation_eval

@@ -1,0 +1,2 @@
+- setup-file:
+    local-name: /workspace/devel/.private/manhole_detector/setup.sh

@@ -1,0 +1,4 @@
+Symlinking /workspace/devel/share/planner_control_interface/cmake/planner_control_interfaceConfig-version.cmake
+Symlinking /workspace/devel/share/planner_control_interface/cmake/planner_control_interfaceConfig.cmake
+Symlinking /workspace/devel/lib/libplanner_control_interface.so
+Symlinking /workspace/devel/lib/pkgconfig/planner_control_interface.pc

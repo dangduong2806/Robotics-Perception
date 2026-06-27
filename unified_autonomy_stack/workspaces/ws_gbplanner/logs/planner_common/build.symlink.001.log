@@ -1,0 +1,4 @@
+Symlinking /workspace/devel/share/planner_common/cmake/planner_commonConfig.cmake
+Symlinking /workspace/devel/share/planner_common/cmake/planner_commonConfig-version.cmake
+Symlinking /workspace/devel/lib/libplanner_common.so
+Symlinking /workspace/devel/lib/pkgconfig/planner_common.pc

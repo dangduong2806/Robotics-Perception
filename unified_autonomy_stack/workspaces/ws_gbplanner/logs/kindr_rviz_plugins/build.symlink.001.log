@@ -1,0 +1,4 @@
+Symlinking /workspace/devel/share/kindr_rviz_plugins/cmake/kindr_rviz_pluginsConfig-version.cmake
+Symlinking /workspace/devel/share/kindr_rviz_plugins/cmake/kindr_rviz_pluginsConfig.cmake
+Symlinking /workspace/devel/lib/libkindr_rviz_plugins.so
+Symlinking /workspace/devel/lib/pkgconfig/kindr_rviz_plugins.pc

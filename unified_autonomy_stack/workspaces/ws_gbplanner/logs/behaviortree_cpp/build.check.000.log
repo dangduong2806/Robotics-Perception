@@ -1,0 +1,27 @@
+[36m--[0m ------------------------------------------
+[36m--[0m BehaviourTree is being built using CATKIN.
+[36m--[0m ------------------------------------------
+[36m--[0m Using CATKIN_DEVEL_PREFIX: /workspace/devel/.private/behaviortree_cpp
+[36m--[0m Using CMAKE_PREFIX_PATH: /workspace/devel;/opt/ros/noetic
+[36m--[0m This workspace overlays: /workspace/devel;/opt/ros/noetic
+[36m--[0m Found PythonInterp: /usr/bin/python3 (found suitable version "3.8.10", minimum required is "3")
+[36m--[0m Using PYTHON_EXECUTABLE: /usr/bin/python3
+[36m--[0m Using Debian Python package layout
+[36m--[0m Using empy: /usr/lib/python3/dist-packages/em.py
+[36m--[0m Using CATKIN_ENABLE_TESTING: ON
+[36m--[0m Call enable_testing()
+[36m--[0m Using CATKIN_TEST_RESULTS_DIR: /workspace/build/behaviortree_cpp/test_results
+[36m--[0m Forcing gtest/gmock from source, though one was otherwise available.
+[36m--[0m Found gtest sources under '/usr/src/googletest': gtests will be built
+[36m--[0m Found gmock sources under '/usr/src/googletest': gmock will be built
+[36m--[0m Found PythonInterp: /usr/bin/python3 (found version "3.8.10")
+[36m--[0m Using Python nosetests: /usr/bin/nosetests3
+[36m--[0m catkin 0.8.12
+[36m--[0m BUILD_SHARED_LIBS is on
+[36m--[0m BTCPP_EXTRA_LIBRARIES: /opt/ros/noetic/lib/libroslib.so;/opt/ros/noetic/lib/librospack.so;/usr/lib/x86_64-linux-gnu/libpython3.8.so;/usr/lib/x86_64-linux-gnu/libboost_filesystem.so.1.71.0;/usr/lib/x86_64-linux-gnu/libboost_program_options.so.1.71.0;/usr/lib/x86_64-linux-gnu/libboost_system.so.1.71.0;/usr/lib/x86_64-linux-gnu/libtinyxml2.so;/usr/lib/x86_64-linux-gnu/libzmq.so;/usr/lib/x86_64-linux-gnu/libsqlite3.so
+[36m--[0m BTCPP_LIB_DESTINATION:   lib
+[36m--[0m BTCPP_INCLUDE_DESTINATION: include
+[36m--[0m BUILD_TESTING:   ON
+[36m--[0m Configuring done
+[36m--[0m Generating done
+[36m--[0m Build files have been written to: /workspace/build/behaviortree_cpp

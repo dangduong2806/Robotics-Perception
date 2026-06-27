@@ -1,0 +1,4 @@
+exploration/gbplanner_ros/ugv_simulator/ugv_gazebo
+/workspace/devel/.private/ugv_gazebo/share/ugv_gazebo/cmake/ugv_gazeboConfig-version.cmake /workspace/devel/share/ugv_gazebo/cmake/ugv_gazeboConfig-version.cmake
+/workspace/devel/.private/ugv_gazebo/share/ugv_gazebo/cmake/ugv_gazeboConfig.cmake /workspace/devel/share/ugv_gazebo/cmake/ugv_gazeboConfig.cmake
+/workspace/devel/.private/ugv_gazebo/lib/pkgconfig/ugv_gazebo.pc /workspace/devel/lib/pkgconfig/ugv_gazebo.pc

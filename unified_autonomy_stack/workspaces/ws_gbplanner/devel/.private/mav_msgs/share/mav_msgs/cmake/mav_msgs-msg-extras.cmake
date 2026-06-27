@@ -1,0 +1,2 @@
+set(mav_msgs_MESSAGE_FILES "/workspace/src/misc/mav_comm/mav_msgs/msg/Actuators.msg;/workspace/src/misc/mav_comm/mav_msgs/msg/AttitudeThrust.msg;/workspace/src/misc/mav_comm/mav_msgs/msg/RateThrust.msg;/workspace/src/misc/mav_comm/mav_msgs/msg/RollPitchYawrateThrust.msg;/workspace/src/misc/mav_comm/mav_msgs/msg/TorqueThrust.msg;/workspace/src/misc/mav_comm/mav_msgs/msg/Status.msg;/workspace/src/misc/mav_comm/mav_msgs/msg/FilteredSensorData.msg;/workspace/src/misc/mav_comm/mav_msgs/msg/GpsWaypoint.msg")
+set(mav_msgs_SERVICE_FILES "")

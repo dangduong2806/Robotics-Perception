@@ -1,0 +1,2 @@
+set(grid_map_msgs_MESSAGE_FILES "/workspace/src/mapping/grid_map/grid_map_msgs/msg/GridMapInfo.msg;/workspace/src/mapping/grid_map/grid_map_msgs/msg/GridMap.msg")
+set(grid_map_msgs_SERVICE_FILES "/workspace/src/mapping/grid_map/grid_map_msgs/srv/SetGridMap.srv;/workspace/src/mapping/grid_map/grid_map_msgs/srv/GetGridMap.srv;/workspace/src/mapping/grid_map/grid_map_msgs/srv/GetGridMapInfo.srv;/workspace/src/mapping/grid_map/grid_map_msgs/srv/ProcessFile.srv")

@@ -1,0 +1,5 @@
+Symlinking /workspace/devel/lib/libpci_general.so
+Symlinking /workspace/devel/lib/pkgconfig/pci_general.pc
+Symlinking /workspace/devel/lib/pci_general/pci_general_ros_node
+Symlinking /workspace/devel/share/pci_general/cmake/pci_generalConfig.cmake
+Symlinking /workspace/devel/share/pci_general/cmake/pci_generalConfig-version.cmake

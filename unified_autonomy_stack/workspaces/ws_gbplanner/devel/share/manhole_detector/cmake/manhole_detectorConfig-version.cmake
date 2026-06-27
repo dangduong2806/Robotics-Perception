@@ -1,0 +1,1 @@
+/workspace/devel/.private/manhole_detector/share/manhole_detector/cmake/manhole_detectorConfig-version.cmake

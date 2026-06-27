@@ -1,0 +1,4 @@
+Symlinking /workspace/devel/lib/libgrid_map_cv.so
+Symlinking /workspace/devel/lib/pkgconfig/grid_map_cv.pc
+Symlinking /workspace/devel/share/grid_map_cv/cmake/grid_map_cvConfig.cmake
+Symlinking /workspace/devel/share/grid_map_cv/cmake/grid_map_cvConfig-version.cmake

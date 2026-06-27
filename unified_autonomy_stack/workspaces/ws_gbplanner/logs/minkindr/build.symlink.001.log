@@ -1,0 +1,3 @@
+Symlinking /workspace/devel/share/minkindr/cmake/minkindrConfig.cmake
+Symlinking /workspace/devel/share/minkindr/cmake/minkindrConfig-version.cmake
+Symlinking /workspace/devel/lib/pkgconfig/minkindr.pc

@@ -1,0 +1,1 @@
+/workspace/devel/.private/minkindr_python/lib/python3/dist-packages/minkindr/__init__.py

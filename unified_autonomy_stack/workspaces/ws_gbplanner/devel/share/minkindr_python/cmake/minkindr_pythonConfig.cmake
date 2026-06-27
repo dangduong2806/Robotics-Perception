@@ -1,0 +1,1 @@
+/workspace/devel/.private/minkindr_python/share/minkindr_python/cmake/minkindr_pythonConfig.cmake

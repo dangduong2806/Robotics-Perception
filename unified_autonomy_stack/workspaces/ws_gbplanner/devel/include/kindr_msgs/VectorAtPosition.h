@@ -1,0 +1,1 @@
+/workspace/devel/.private/kindr_msgs/include/kindr_msgs/VectorAtPosition.h

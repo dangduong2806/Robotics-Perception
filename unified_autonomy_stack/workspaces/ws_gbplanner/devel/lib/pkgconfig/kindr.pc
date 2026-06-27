@@ -1,0 +1,1 @@
+/workspace/devel/.private/kindr/lib/pkgconfig/kindr.pc

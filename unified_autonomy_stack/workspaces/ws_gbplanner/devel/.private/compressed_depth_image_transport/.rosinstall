@@ -1,0 +1,2 @@
+- setup-file:
+    local-name: /workspace/devel/.private/compressed_depth_image_transport/setup.sh

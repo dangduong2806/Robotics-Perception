@@ -1,0 +1,1 @@
+/workspace/devel/.private/voxblox_msgs/share/common-lisp/ros/voxblox_msgs/msg/_package_MeshBlock.lisp

@@ -1,0 +1,1 @@
+/workspace/devel/.private/voxblox_msgs/share/roseus/ros/voxblox_msgs/msg/Mesh.l

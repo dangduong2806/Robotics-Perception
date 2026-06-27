@@ -1,0 +1,4 @@
+Symlinking /workspace/devel/lib/libmap_manager.so
+Symlinking /workspace/devel/lib/pkgconfig/map_manager.pc
+Symlinking /workspace/devel/share/map_manager/cmake/map_managerConfig.cmake
+Symlinking /workspace/devel/share/map_manager/cmake/map_managerConfig-version.cmake

@@ -1,0 +1,4 @@
+Symlinking /workspace/devel/share/kdtree/cmake/kdtreeConfig.cmake
+Symlinking /workspace/devel/share/kdtree/cmake/kdtreeConfig-version.cmake
+Symlinking /workspace/devel/lib/libkdtree.so
+Symlinking /workspace/devel/lib/pkgconfig/kdtree.pc

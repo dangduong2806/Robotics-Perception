@@ -1,0 +1,1 @@
+/workspace/devel/.private/catkin_boost_python_buildtool_test/lib/python3/dist-packages/catkin_boost_python_test/__init__.py

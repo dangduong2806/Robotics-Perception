@@ -1,0 +1,9 @@
+repositories:
+  src/rl_nav:
+    type: git
+    url: git@github.com:ntnu-arl/rl_nav.git
+    version: 84cb11868a5cfe2e9d711e113bef52185eb3f837
+  src/ros2_numpy:
+    type: git
+    url: git@github.com:Box-Robotics/ros2_numpy.git
+    version: d665add22e6a9070e88d9514bbf0dcbcb122a3dc

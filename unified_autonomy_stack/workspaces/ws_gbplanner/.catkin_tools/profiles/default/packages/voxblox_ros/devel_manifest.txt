@@ -1,0 +1,11 @@
+mapping/voxblox/voxblox_ros
+/workspace/devel/.private/voxblox_ros/share/voxblox_ros/cmake/voxblox_rosConfig.cmake /workspace/devel/share/voxblox_ros/cmake/voxblox_rosConfig.cmake
+/workspace/devel/.private/voxblox_ros/share/voxblox_ros/cmake/voxblox_rosConfig-version.cmake /workspace/devel/share/voxblox_ros/cmake/voxblox_rosConfig-version.cmake
+/workspace/devel/.private/voxblox_ros/lib/libvoxblox_ros.so /workspace/devel/lib/libvoxblox_ros.so
+/workspace/devel/.private/voxblox_ros/lib/pkgconfig/voxblox_ros.pc /workspace/devel/lib/pkgconfig/voxblox_ros.pc
+/workspace/devel/.private/voxblox_ros/lib/voxblox_ros/intensity_server /workspace/devel/lib/voxblox_ros/intensity_server
+/workspace/devel/.private/voxblox_ros/lib/voxblox_ros/voxblox_eval /workspace/devel/lib/voxblox_ros/voxblox_eval
+/workspace/devel/.private/voxblox_ros/lib/voxblox_ros/esdf_server /workspace/devel/lib/voxblox_ros/esdf_server
+/workspace/devel/.private/voxblox_ros/lib/voxblox_ros/tsdf_server /workspace/devel/lib/voxblox_ros/tsdf_server
+/workspace/devel/.private/voxblox_ros/lib/voxblox_ros/visualize_tsdf /workspace/devel/lib/voxblox_ros/visualize_tsdf
+/workspace/devel/.private/voxblox_ros/lib/voxblox_ros/simulation_eval /workspace/devel/lib/voxblox_ros/simulation_eval

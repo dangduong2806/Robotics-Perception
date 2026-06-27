@@ -1,0 +1,13 @@
+[ 16%] [34m[1mGenerating dynamic reconfigure files from cfg/CompressedPublisher.cfg: /workspace/devel/.private/compressed_image_transport/include/compressed_image_transport/CompressedPublisherConfig.h /workspace/devel/.private/compressed_image_transport/lib/python3/dist-packages/compressed_image_transport/cfg/CompressedPublisherConfig.py[0m
+Generating reconfiguration files for CompressedPublisher in compressed_image_transport
+Wrote header file in /workspace/devel/.private/compressed_image_transport/include/compressed_image_transport/CompressedPublisherConfig.h
+[ 33%] [34m[1mGenerating dynamic reconfigure files from cfg/CompressedSubscriber.cfg: /workspace/devel/.private/compressed_image_transport/include/compressed_image_transport/CompressedSubscriberConfig.h /workspace/devel/.private/compressed_image_transport/lib/python3/dist-packages/compressed_image_transport/cfg/CompressedSubscriberConfig.py[0m
+Generating reconfiguration files for CompressedSubscriber in compressed_image_transport
+Wrote header file in /workspace/devel/.private/compressed_image_transport/include/compressed_image_transport/CompressedSubscriberConfig.h
+[ 33%] Built target compressed_image_transport_gencfg
+[35m[1mScanning dependencies of target compressed_image_transport[0m
+[ 50%] [32mBuilding CXX object CMakeFiles/compressed_image_transport.dir/src/compressed_publisher.cpp.o[0m
+[ 66%] [32mBuilding CXX object CMakeFiles/compressed_image_transport.dir/src/compressed_subscriber.cpp.o[0m
+[ 83%] [32mBuilding CXX object CMakeFiles/compressed_image_transport.dir/src/manifest.cpp.o[0m
+[100%] [32m[1mLinking CXX shared library /workspace/devel/.private/compressed_image_transport/lib/libcompressed_image_transport.so[0m
+[100%] Built target compressed_image_transport

@@ -1,0 +1,8 @@
+Symlinking /workspace/devel/lib/libnumpy_eigen_test.so
+Symlinking /workspace/devel/lib/libnumpy_eigen.so
+Symlinking /workspace/devel/lib/pkgconfig/numpy_eigen.pc
+Symlinking /workspace/devel/lib/python3/dist-packages/numpy_eigen/__init__.py
+Symlinking /workspace/devel/lib/python3/dist-packages/numpy_eigen/libnumpy_eigen_test.so
+Symlinking /workspace/devel/lib/python3/dist-packages/numpy_eigen/libnumpy_eigen.so
+Symlinking /workspace/devel/share/numpy_eigen/cmake/numpy_eigenConfig-version.cmake
+Symlinking /workspace/devel/share/numpy_eigen/cmake/numpy_eigenConfig.cmake

@@ -1,0 +1,5 @@
+Symlinking /workspace/devel/share/grid_map_filters/cmake/grid_map_filtersConfig-version.cmake
+Symlinking /workspace/devel/share/grid_map_filters/cmake/grid_map_filtersConfig.cmake
+Symlinking /workspace/devel/lib/libgrid_map_filters.so
+Symlinking /workspace/devel/lib/libgrid_map_filters_plugins.so
+Symlinking /workspace/devel/lib/pkgconfig/grid_map_filters.pc

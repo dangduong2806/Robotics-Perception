@@ -1,0 +1,5 @@
+misc/kindr_ros/kindr_rviz_plugins
+/workspace/devel/.private/kindr_rviz_plugins/share/kindr_rviz_plugins/cmake/kindr_rviz_pluginsConfig-version.cmake /workspace/devel/share/kindr_rviz_plugins/cmake/kindr_rviz_pluginsConfig-version.cmake
+/workspace/devel/.private/kindr_rviz_plugins/share/kindr_rviz_plugins/cmake/kindr_rviz_pluginsConfig.cmake /workspace/devel/share/kindr_rviz_plugins/cmake/kindr_rviz_pluginsConfig.cmake
+/workspace/devel/.private/kindr_rviz_plugins/lib/libkindr_rviz_plugins.so /workspace/devel/lib/libkindr_rviz_plugins.so
+/workspace/devel/.private/kindr_rviz_plugins/lib/pkgconfig/kindr_rviz_plugins.pc /workspace/devel/lib/pkgconfig/kindr_rviz_plugins.pc

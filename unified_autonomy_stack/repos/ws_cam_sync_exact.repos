@@ -1,0 +1,5 @@
+repositories:
+  src/cam_sync:
+    type: git
+    url: https://github.com/ntnu-arl/cam_sync.git
+    version: c107efa34fa17ba91c6b801392b0f23c84abe605

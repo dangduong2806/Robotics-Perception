@@ -1,0 +1,1 @@
+/workspace/devel/.private/theora_image_transport/share/gennodejs/ros/theora_image_transport/msg/Packet.js

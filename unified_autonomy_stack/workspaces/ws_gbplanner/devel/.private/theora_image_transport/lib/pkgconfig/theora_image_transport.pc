@@ -1,0 +1,8 @@
+prefix=/workspace/devel/.private/theora_image_transport
+
+Name: theora_image_transport
+Description: Description of theora_image_transport
+Version: 1.15.0
+Cflags: -I/workspace/devel/.private/theora_image_transport/include -I/workspace/src/misc/image_transport_plugins/theora_image_transport/include
+Libs: -L${prefix}/lib -ltheora_image_transport
+Requires: message_runtime std_msgs

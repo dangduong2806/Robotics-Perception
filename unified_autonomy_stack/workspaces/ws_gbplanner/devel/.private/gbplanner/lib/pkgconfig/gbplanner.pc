@@ -1,0 +1,8 @@
+prefix=/workspace/devel/.private/gbplanner
+
+Name: gbplanner
+Description: Description of gbplanner
+Version: 0.0.0
+Cflags: -I/workspace/src/exploration/gbplanner_ros/gbplanner/include
+Libs: -L${prefix}/lib -lgbplanner
+Requires: roscpp cv_bridge tf message_generation geometry_msgs visualization_msgs kdtree planner_common map_manager planner_msgs planner_semantic_msgs adaptive_obb pcl_ros behaviortree_cpp roslib grid_map_core grid_map_filters grid_map_msgs grid_map_ros

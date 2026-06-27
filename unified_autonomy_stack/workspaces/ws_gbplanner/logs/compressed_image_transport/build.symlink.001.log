@@ -1,0 +1,16 @@
+Symlinking /workspace/devel/share/compressed_image_transport/docs/CompressedSubscriberConfig-usage.dox
+Symlinking /workspace/devel/share/compressed_image_transport/docs/CompressedSubscriberConfig.dox
+Symlinking /workspace/devel/share/compressed_image_transport/docs/CompressedSubscriberConfig.wikidoc
+Symlinking /workspace/devel/share/compressed_image_transport/docs/CompressedPublisherConfig.wikidoc
+Symlinking /workspace/devel/share/compressed_image_transport/docs/CompressedPublisherConfig-usage.dox
+Symlinking /workspace/devel/share/compressed_image_transport/docs/CompressedPublisherConfig.dox
+Symlinking /workspace/devel/share/compressed_image_transport/cmake/compressed_image_transportConfig-version.cmake
+Symlinking /workspace/devel/share/compressed_image_transport/cmake/compressed_image_transportConfig.cmake
+Symlinking /workspace/devel/lib/libcompressed_image_transport.so
+Symlinking /workspace/devel/lib/python3/dist-packages/compressed_image_transport/__init__.py
+Symlinking /workspace/devel/lib/python3/dist-packages/compressed_image_transport/cfg/CompressedSubscriberConfig.py
+Symlinking /workspace/devel/lib/python3/dist-packages/compressed_image_transport/cfg/CompressedPublisherConfig.py
+Symlinking /workspace/devel/lib/python3/dist-packages/compressed_image_transport/cfg/__init__.py
+Symlinking /workspace/devel/lib/pkgconfig/compressed_image_transport.pc
+Symlinking /workspace/devel/include/compressed_image_transport/CompressedSubscriberConfig.h
+Symlinking /workspace/devel/include/compressed_image_transport/CompressedPublisherConfig.h

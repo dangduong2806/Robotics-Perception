@@ -1,0 +1,4 @@
+Symlinking /workspace/devel/share/grid_map_rviz_plugin/cmake/grid_map_rviz_pluginConfig.cmake
+Symlinking /workspace/devel/share/grid_map_rviz_plugin/cmake/grid_map_rviz_pluginConfig-version.cmake
+Symlinking /workspace/devel/lib/libgrid_map_rviz_plugin.so
+Symlinking /workspace/devel/lib/pkgconfig/grid_map_rviz_plugin.pc

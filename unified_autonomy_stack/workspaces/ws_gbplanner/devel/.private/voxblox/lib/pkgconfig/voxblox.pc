@@ -1,0 +1,8 @@
+prefix=/workspace/devel/.private/voxblox
+
+Name: voxblox
+Description: Description of voxblox
+Version: 0.0.0
+Cflags: -I/workspace/src/mapping/voxblox/voxblox/include -I/workspace/build/voxblox
+Libs: -L${prefix}/lib -lvoxblox_proto -lvoxblox
+Requires: eigen_catkin eigen_checks gflags_catkin glog_catkin minkindr

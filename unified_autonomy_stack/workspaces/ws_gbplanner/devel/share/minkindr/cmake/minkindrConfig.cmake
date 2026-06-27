@@ -1,0 +1,1 @@
+/workspace/devel/.private/minkindr/share/minkindr/cmake/minkindrConfig.cmake

@@ -1,0 +1,1 @@
+/workspace/devel/.private/glog_catkin/lib/pkgconfig/glog_catkin.pc

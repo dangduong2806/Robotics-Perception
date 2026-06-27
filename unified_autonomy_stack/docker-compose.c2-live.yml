@@ -1,0 +1,11 @@
+# Overlay for running the C2 Python workflow inside the live UGV sim container.
+# Usage:
+#   docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml --profile launch up ros2_launch_ugv_sim
+services:
+  ros2_launch_ugv_sim:
+    command: bash /workspace/scripts/launch_c2_ugv_sim.sh
+    environment:
+      - C2_GZ_WORLD=${C2_GZ_WORLD:-empty}
+    volumes:
+      - ..:/workspace/src/C2-App-139:rw
+      - ./scripts/launch_c2_ugv_sim.sh:/workspace/scripts/launch_c2_ugv_sim.sh:ro

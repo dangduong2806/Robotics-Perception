@@ -1,0 +1,4 @@
+Symlinking /workspace/devel/lib/libadaptive_obb.so
+Symlinking /workspace/devel/lib/pkgconfig/adaptive_obb.pc
+Symlinking /workspace/devel/share/adaptive_obb/cmake/adaptive_obbConfig-version.cmake
+Symlinking /workspace/devel/share/adaptive_obb/cmake/adaptive_obbConfig.cmake

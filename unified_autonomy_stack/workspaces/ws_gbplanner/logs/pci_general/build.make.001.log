@@ -1,0 +1,325 @@
+[35m[1mScanning dependencies of target sensor_msgs_generate_messages_cpp[0m
+[  0%] Built target sensor_msgs_generate_messages_cpp
+[35m[1mScanning dependencies of target std_srvs_generate_messages_nodejs[0m
+[  0%] Built target std_srvs_generate_messages_nodejs
+[35m[1mScanning dependencies of target std_srvs_generate_messages_lisp[0m
+[  0%] Built target std_srvs_generate_messages_lisp
+[35m[1mScanning dependencies of target std_srvs_generate_messages_eus[0m
+[  0%] Built target std_srvs_generate_messages_eus
+[35m[1mScanning dependencies of target visualization_msgs_generate_messages_py[0m
+[  0%] Built target visualization_msgs_generate_messages_py
+[35m[1mScanning dependencies of target visualization_msgs_generate_messages_nodejs[0m
+[  0%] Built target visualization_msgs_generate_messages_nodejs
+[35m[1mScanning dependencies of target visualization_msgs_generate_messages_lisp[0m
+[  0%] Built target visualization_msgs_generate_messages_lisp
+[35m[1mScanning dependencies of target planner_semantic_msgs_generate_messages_cpp[0m
+[  0%] Built target planner_semantic_msgs_generate_messages_cpp
+[35m[1mScanning dependencies of target tf2_msgs_generate_messages_py[0m
+[  0%] Built target tf2_msgs_generate_messages_py
+[35m[1mScanning dependencies of target tf2_msgs_generate_messages_nodejs[0m
+[  0%] Built target tf2_msgs_generate_messages_nodejs
+[35m[1mScanning dependencies of target tf2_msgs_generate_messages_lisp[0m
+[  0%] Built target tf2_msgs_generate_messages_lisp
+[35m[1mScanning dependencies of target tf2_msgs_generate_messages_cpp[0m
+[  0%] Built target tf2_msgs_generate_messages_cpp
+[35m[1mScanning dependencies of target actionlib_generate_messages_py[0m
+[  0%] Built target actionlib_generate_messages_py
+[35m[1mScanning dependencies of target actionlib_generate_messages_nodejs[0m
+[  0%] Built target actionlib_generate_messages_nodejs
+[35m[1mScanning dependencies of target tf2_msgs_generate_messages_eus[0m
+[  0%] Built target tf2_msgs_generate_messages_eus
+[35m[1mScanning dependencies of target sensor_msgs_generate_messages_py[0m
+[  0%] Built target sensor_msgs_generate_messages_py
+[35m[1mScanning dependencies of target sensor_msgs_generate_messages_nodejs[0m
+[  0%] Built target sensor_msgs_generate_messages_nodejs
+[35m[1mScanning dependencies of target mav_msgs_generate_messages_py[0m
+[  0%] Built target mav_msgs_generate_messages_py
+[35m[1mScanning dependencies of target nav_msgs_generate_messages_eus[0m
+[  0%] Built target nav_msgs_generate_messages_eus
+[35m[1mScanning dependencies of target actionlib_generate_messages_cpp[0m
+[  0%] Built target actionlib_generate_messages_cpp
+[35m[1mScanning dependencies of target mav_msgs_generate_messages_nodejs[0m
+[  0%] Built target mav_msgs_generate_messages_nodejs
+[35m[1mScanning dependencies of target roscpp_generate_messages_cpp[0m
+[  0%] Built target roscpp_generate_messages_cpp
+[35m[1mScanning dependencies of target visualization_msgs_generate_messages_cpp[0m
+[  0%] Built target visualization_msgs_generate_messages_cpp
+[35m[1mScanning dependencies of target sensor_msgs_generate_messages_lisp[0m
+[  0%] Built target sensor_msgs_generate_messages_lisp
+[35m[1mScanning dependencies of target sensor_msgs_generate_messages_eus[0m
+[  0%] Built target sensor_msgs_generate_messages_eus
+[35m[1mScanning dependencies of target mav_msgs_generate_messages_lisp[0m
+[  0%] Built target mav_msgs_generate_messages_lisp
+[35m[1mScanning dependencies of target std_msgs_generate_messages_cpp[0m
+[  0%] Built target std_msgs_generate_messages_cpp
+[35m[1mScanning dependencies of target visualization_msgs_generate_messages_eus[0m
+[  0%] Built target visualization_msgs_generate_messages_eus
+[35m[1mScanning dependencies of target nav_msgs_generate_messages_cpp[0m
+[  0%] Built target nav_msgs_generate_messages_cpp
+[35m[1mScanning dependencies of target std_srvs_generate_messages_py[0m
+[  0%] Built target std_srvs_generate_messages_py
+[35m[1mScanning dependencies of target rosgraph_msgs_generate_messages_eus[0m
+[  0%] Built target rosgraph_msgs_generate_messages_eus
+[35m[1mScanning dependencies of target geometry_msgs_generate_messages_py[0m
+[  0%] Built target geometry_msgs_generate_messages_py
+[35m[1mScanning dependencies of target std_msgs_generate_messages_nodejs[0m
+[  0%] Built target std_msgs_generate_messages_nodejs
+[35m[1mScanning dependencies of target geometry_msgs_generate_messages_cpp[0m
+[  0%] Built target geometry_msgs_generate_messages_cpp
+[35m[1mScanning dependencies of target planner_semantic_msgs_generate_messages_py[0m
+[  0%] Built target planner_semantic_msgs_generate_messages_py
+[35m[1mScanning dependencies of target std_msgs_generate_messages_py[0m
+[  0%] Built target std_msgs_generate_messages_py
+[35m[1mScanning dependencies of target planner_semantic_msgs_generate_messages_lisp[0m
+[  0%] Built target planner_semantic_msgs_generate_messages_lisp
+[35m[1mScanning dependencies of target geometry_msgs_generate_messages_lisp[0m
+[  0%] Built target geometry_msgs_generate_messages_lisp
+[35m[1mScanning dependencies of target planner_msgs_generate_messages_py[0m
+[  0%] Built target planner_msgs_generate_messages_py
+[35m[1mScanning dependencies of target tf_generate_messages_cpp[0m
+[  0%] Built target tf_generate_messages_cpp
+[35m[1mScanning dependencies of target geometry_msgs_generate_messages_eus[0m
+[  0%] Built target geometry_msgs_generate_messages_eus
+[35m[1mScanning dependencies of target planner_msgs_generate_messages_eus[0m
+[  0%] Built target planner_msgs_generate_messages_eus
+[35m[1mScanning dependencies of target actionlib_generate_messages_lisp[0m
+[  0%] Built target actionlib_generate_messages_lisp
+[35m[1mScanning dependencies of target roscpp_generate_messages_lisp[0m
+[  0%] Built target roscpp_generate_messages_lisp
+[35m[1mScanning dependencies of target trajectory_msgs_generate_messages_lisp[0m
+[  0%] Built target trajectory_msgs_generate_messages_lisp
+[35m[1mScanning dependencies of target actionlib_msgs_generate_messages_eus[0m
+[  0%] Built target actionlib_msgs_generate_messages_eus
+[35m[1mScanning dependencies of target tf_generate_messages_eus[0m
+[  0%] Built target tf_generate_messages_eus
+[35m[1mScanning dependencies of target rosgraph_msgs_generate_messages_lisp[0m
+[  0%] Built target rosgraph_msgs_generate_messages_lisp
+[35m[1mScanning dependencies of target planner_semantic_msgs_generate_messages_eus[0m
+[  0%] Built target planner_semantic_msgs_generate_messages_eus
+[35m[1mScanning dependencies of target rosgraph_msgs_generate_messages_py[0m
+[  0%] Built target rosgraph_msgs_generate_messages_py
+[35m[1mScanning dependencies of target trajectory_msgs_generate_messages_nodejs[0m
+[  0%] Built target trajectory_msgs_generate_messages_nodejs
+[35m[1mScanning dependencies of target mav_msgs_generate_messages_eus[0m
+[  0%] Built target mav_msgs_generate_messages_eus
+[35m[1mScanning dependencies of target geometry_msgs_generate_messages_nodejs[0m
+[  0%] Built target geometry_msgs_generate_messages_nodejs
+[35m[1mScanning dependencies of target mav_msgs_generate_messages_cpp[0m
+[  0%] Built target mav_msgs_generate_messages_cpp
+[35m[1mScanning dependencies of target planner_semantic_msgs_generate_messages_nodejs[0m
+[  0%] Built target planner_semantic_msgs_generate_messages_nodejs
+[35m[1mScanning dependencies of target std_msgs_generate_messages_lisp[0m
+[  0%] Built target std_msgs_generate_messages_lisp
+[35m[1mScanning dependencies of target std_srvs_generate_messages_cpp[0m
+[  0%] Built target std_srvs_generate_messages_cpp
+[35m[1mScanning dependencies of target trajectory_msgs_generate_messages_cpp[0m
+[  0%] Built target trajectory_msgs_generate_messages_cpp
+[35m[1mScanning dependencies of target nav_msgs_generate_messages_lisp[0m
+[  0%] Built target nav_msgs_generate_messages_lisp
+[35m[1mScanning dependencies of target actionlib_msgs_generate_messages_cpp[0m
+[  0%] Built target actionlib_msgs_generate_messages_cpp
+[35m[1mScanning dependencies of target actionlib_msgs_generate_messages_py[0m
+[  0%] Built target actionlib_msgs_generate_messages_py
+[35m[1mScanning dependencies of target rosgraph_msgs_generate_messages_nodejs[0m
+[  0%] Built target rosgraph_msgs_generate_messages_nodejs
+[35m[1mScanning dependencies of target planner_msgs_generate_messages_cpp[0m
+[  0%] Built target planner_msgs_generate_messages_cpp
+[35m[1mScanning dependencies of target nav_msgs_generate_messages_py[0m
+[  0%] Built target nav_msgs_generate_messages_py
+[35m[1mScanning dependencies of target tf_generate_messages_lisp[0m
+[  0%] Built target tf_generate_messages_lisp
+[35m[1mScanning dependencies of target planner_msgs_generate_messages_nodejs[0m
+[  0%] Built target planner_msgs_generate_messages_nodejs
+[35m[1mScanning dependencies of target roscpp_generate_messages_eus[0m
+[  0%] Built target roscpp_generate_messages_eus
+[35m[1mScanning dependencies of target roscpp_generate_messages_nodejs[0m
+[  0%] Built target roscpp_generate_messages_nodejs
+[35m[1mScanning dependencies of target trajectory_msgs_generate_messages_eus[0m
+[  0%] Built target trajectory_msgs_generate_messages_eus
+[35m[1mScanning dependencies of target roscpp_generate_messages_py[0m
+[  0%] Built target roscpp_generate_messages_py
+[35m[1mScanning dependencies of target actionlib_msgs_generate_messages_lisp[0m
+[  0%] Built target actionlib_msgs_generate_messages_lisp
+[35m[1mScanning dependencies of target std_msgs_generate_messages_eus[0m
+[  0%] Built target std_msgs_generate_messages_eus
+[35m[1mScanning dependencies of target actionlib_msgs_generate_messages_nodejs[0m
+[  0%] Built target actionlib_msgs_generate_messages_nodejs
+[35m[1mScanning dependencies of target tf_generate_messages_py[0m
+[  0%] Built target tf_generate_messages_py
+[35m[1mScanning dependencies of target actionlib_generate_messages_eus[0m
+[  0%] Built target actionlib_generate_messages_eus
+[35m[1mScanning dependencies of target trajectory_msgs_generate_messages_py[0m
+[  0%] Built target trajectory_msgs_generate_messages_py
+[35m[1mScanning dependencies of target planner_msgs_generate_messages_lisp[0m
+[  0%] Built target planner_msgs_generate_messages_lisp
+[35m[1mScanning dependencies of target rosgraph_msgs_generate_messages_cpp[0m
+[  0%] Built target rosgraph_msgs_generate_messages_cpp
+[35m[1mScanning dependencies of target tf_generate_messages_nodejs[0m
+[  0%] Built target tf_generate_messages_nodejs
+[35m[1mScanning dependencies of target nav_msgs_generate_messages_nodejs[0m
+[  0%] Built target nav_msgs_generate_messages_nodejs
+[35m[1mScanning dependencies of target pci_general[0m
+[ 25%] [32mBuilding CXX object CMakeFiles/pci_general.dir/src/pci_general.cpp.o[0m
+In file included from [01m[K/opt/ros/noetic/include/ros/ros.h:40[m[K,
+                 from [01m[K/workspace/src/exploration/pci_general/include/pci_general/pci_general.h:5[m[K,
+                 from [01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1[m[K:
+[01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:[m[K In member function ‘[01m[Kvirtual bool explorer::PCIGeneral::loadParams(std::string)[m[K’:
+[01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1367:57:[m[K [01;35m[Kwarning: [m[Kformat ‘[01m[K%f[m[K’ expects argument of type ‘[01m[Kdouble[m[K’, but argument 8 has type ‘[01m[Kint[m[K’ [[01;35m[K-Wformat=[m[K]
+ 1367 |       ROS_WARN_COND(param_verbosity >= Verbosity::WARN, [01;35m[K"No smooth_homing_enable setting, setting it to %f (rad)."[m[K, [32m[Ksmooth_homing_enable_[m[K);
+      |                                                         [01;35m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K  [32m[K~~~~~~~~~~~~~~~~~~~~~[m[K
+      |                                                                                                                     [32m[K|[m[K
+      |                                                                                                                     [32m[Kint[m[K
+[01m[K/opt/ros/noetic/include/ros/console.h:351:165:[m[K [01;36m[Knote: [m[Kin definition of macro ‘[01m[KROSCONSOLE_PRINT_AT_LOCATION_WITH_FILTER[m[K’
+  351 |     ::ros::console::print(filter, __rosconsole_define_location__loc.logger_, __rosconsole_define_location__loc.level_, __FILE__, __LINE__, __ROSCONSOLE_FUNCTION__, [01;36m[K__VA_ARGS__[m[K)
+      |                                                                                                                                                                     [01;36m[K^~~~~~~~~~~[m[K
+[01m[K/opt/ros/noetic/include/ros/console.h:390:7:[m[K [01;36m[Knote: [m[Kin expansion of macro ‘[01m[KROSCONSOLE_PRINT_AT_LOCATION[m[K’
+  390 |       [01;36m[KROSCONSOLE_PRINT_AT_LOCATION[m[K(__VA_ARGS__); \
+      |       [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/opt/ros/noetic/include/rosconsole/macros_generated.h:166:34:[m[K [01;36m[Knote: [m[Kin expansion of macro ‘[01m[KROS_LOG_COND[m[K’
+  166 | #define ROS_WARN_COND(cond, ...) [01;36m[KROS_LOG_COND[m[K(cond, ::ros::console::levels::Warn, ROSCONSOLE_DEFAULT_NAME, __VA_ARGS__)
+      |                                  [01;36m[K^~~~~~~~~~~~[m[K
+[01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1367:7:[m[K [01;36m[Knote: [m[Kin expansion of macro ‘[01m[KROS_WARN_COND[m[K’
+ 1367 |       [01;36m[KROS_WARN_COND[m[K(param_verbosity >= Verbosity::WARN, "No smooth_homing_enable setting, setting it to %f (rad).", smooth_homing_enable_);
+      |       [01;36m[K^~~~~~~~~~~~~[m[K
+[01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1367:106:[m[K [01;36m[Knote: [m[Kformat string is defined here
+ 1367 |       ROS_WARN_COND(param_verbosity >= Verbosity::WARN, "No smooth_homing_enable setting, setting it to [01;36m[K%f[m[K (rad).", smooth_homing_enable_);
+      |                                                                                                         [01;36m[K~^[m[K
+      |                                                                                                          [01;36m[K|[m[K
+      |                                                                                                          [01;36m[Kdouble[m[K
+      |                                                                                                         [32m[K%d[m[K
+In file included from [01m[K/opt/ros/noetic/include/ros/ros.h:40[m[K,
+                 from [01m[K/workspace/src/exploration/pci_general/include/pci_general/pci_general.h:5[m[K,
+                 from [01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1[m[K:
+[01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1402:57:[m[K [01;35m[Kwarning: [m[Kformat ‘[01m[K%f[m[K’ expects argument of type ‘[01m[Kdouble[m[K’, but argument 8 has type ‘[01m[Kint[m[K’ [[01;35m[K-Wformat=[m[K]
+ 1402 |       ROS_WARN_COND(param_verbosity >= Verbosity::WARN, [01;35m[K"No interpolate_traj setting, setting it to %f (rad)."[m[K, [32m[Kinterpolate_traj_[m[K);
+      |                                                         [01;35m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K  [32m[K~~~~~~~~~~~~~~~~~[m[K
+      |                                                                                                                 [32m[K|[m[K
+      |                                                                                                                 [32m[Kint[m[K
+[01m[K/opt/ros/noetic/include/ros/console.h:351:165:[m[K [01;36m[Knote: [m[Kin definition of macro ‘[01m[KROSCONSOLE_PRINT_AT_LOCATION_WITH_FILTER[m[K’
+  351 |     ::ros::console::print(filter, __rosconsole_define_location__loc.logger_, __rosconsole_define_location__loc.level_, __FILE__, __LINE__, __ROSCONSOLE_FUNCTION__, [01;36m[K__VA_ARGS__[m[K)
+      |                                                                                                                                                                     [01;36m[K^~~~~~~~~~~[m[K
+[01m[K/opt/ros/noetic/include/ros/console.h:390:7:[m[K [01;36m[Knote: [m[Kin expansion of macro ‘[01m[KROSCONSOLE_PRINT_AT_LOCATION[m[K’
+  390 |       [01;36m[KROSCONSOLE_PRINT_AT_LOCATION[m[K(__VA_ARGS__); \
+      |       [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/opt/ros/noetic/include/rosconsole/macros_generated.h:166:34:[m[K [01;36m[Knote: [m[Kin expansion of macro ‘[01m[KROS_LOG_COND[m[K’
+  166 | #define ROS_WARN_COND(cond, ...) [01;36m[KROS_LOG_COND[m[K(cond, ::ros::console::levels::Warn, ROSCONSOLE_DEFAULT_NAME, __VA_ARGS__)
+      |                                  [01;36m[K^~~~~~~~~~~~[m[K
+[01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1402:7:[m[K [01;36m[Knote: [m[Kin expansion of macro ‘[01m[KROS_WARN_COND[m[K’
+ 1402 |       [01;36m[KROS_WARN_COND[m[K(param_verbosity >= Verbosity::WARN, "No interpolate_traj setting, setting it to %f (rad).", interpolate_traj_);
+      |       [01;36m[K^~~~~~~~~~~~~[m[K
+[01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1402:102:[m[K [01;36m[Knote: [m[Kformat string is defined here
+ 1402 |       ROS_WARN_COND(param_verbosity >= Verbosity::WARN, "No interpolate_traj setting, setting it to [01;36m[K%f[m[K (rad).", interpolate_traj_);
+      |                                                                                                     [01;36m[K~^[m[K
+      |                                                                                                      [01;36m[K|[m[K
+      |                                                                                                      [01;36m[Kdouble[m[K
+      |                                                                                                     [32m[K%d[m[K
+In file included from [01m[K/opt/ros/noetic/include/ros/ros.h:40[m[K,
+                 from [01m[K/workspace/src/exploration/pci_general/include/pci_general/pci_general.h:5[m[K,
+                 from [01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1[m[K:
+[01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1409:57:[m[K [01;35m[Kwarning: [m[Kformat ‘[01m[K%f[m[K’ expects argument of type ‘[01m[Kdouble[m[K’, but argument 8 has type ‘[01m[Kint[m[K’ [[01;35m[K-Wformat=[m[K]
+ 1409 |       ROS_WARN_COND(param_verbosity >= Verbosity::WARN, [01;35m[K"No use_time_from_start setting, setting it to %f (rad)."[m[K, [32m[Kuse_time_from_start_[m[K);
+      |                                                         [01;35m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K  [32m[K~~~~~~~~~~~~~~~~~~~~[m[K
+      |                                                                                                                    [32m[K|[m[K
+      |                                                                                                                    [32m[Kint[m[K
+[01m[K/opt/ros/noetic/include/ros/console.h:351:165:[m[K [01;36m[Knote: [m[Kin definition of macro ‘[01m[KROSCONSOLE_PRINT_AT_LOCATION_WITH_FILTER[m[K’
+  351 |     ::ros::console::print(filter, __rosconsole_define_location__loc.logger_, __rosconsole_define_location__loc.level_, __FILE__, __LINE__, __ROSCONSOLE_FUNCTION__, [01;36m[K__VA_ARGS__[m[K)
+      |                                                                                                                                                                     [01;36m[K^~~~~~~~~~~[m[K
+[01m[K/opt/ros/noetic/include/ros/console.h:390:7:[m[K [01;36m[Knote: [m[Kin expansion of macro ‘[01m[KROSCONSOLE_PRINT_AT_LOCATION[m[K’
+  390 |       [01;36m[KROSCONSOLE_PRINT_AT_LOCATION[m[K(__VA_ARGS__); \
+      |       [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/opt/ros/noetic/include/rosconsole/macros_generated.h:166:34:[m[K [01;36m[Knote: [m[Kin expansion of macro ‘[01m[KROS_LOG_COND[m[K’
+  166 | #define ROS_WARN_COND(cond, ...) [01;36m[KROS_LOG_COND[m[K(cond, ::ros::console::levels::Warn, ROSCONSOLE_DEFAULT_NAME, __VA_ARGS__)
+      |                                  [01;36m[K^~~~~~~~~~~~[m[K
+[01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1409:7:[m[K [01;36m[Knote: [m[Kin expansion of macro ‘[01m[KROS_WARN_COND[m[K’
+ 1409 |       [01;36m[KROS_WARN_COND[m[K(param_verbosity >= Verbosity::WARN, "No use_time_from_start setting, setting it to %f (rad).", use_time_from_start_);
+      |       [01;36m[K^~~~~~~~~~~~~[m[K
+[01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1409:105:[m[K [01;36m[Knote: [m[Kformat string is defined here
+ 1409 |       ROS_WARN_COND(param_verbosity >= Verbosity::WARN, "No use_time_from_start setting, setting it to [01;36m[K%f[m[K (rad).", use_time_from_start_);
+      |                                                                                                        [01;36m[K~^[m[K
+      |                                                                                                         [01;36m[K|[m[K
+      |                                                                                                         [01;36m[Kdouble[m[K
+      |                                                                                                        [32m[K%d[m[K
+In file included from [01m[K/opt/ros/noetic/include/ros/ros.h:40[m[K,
+                 from [01m[K/workspace/src/exploration/pci_general/include/pci_general/pci_general.h:5[m[K,
+                 from [01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1[m[K:
+[01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1423:57:[m[K [01;35m[Kwarning: [m[Kformat ‘[01m[K%f[m[K’ expects argument of type ‘[01m[Kdouble[m[K’, but argument 8 has type ‘[01m[Kint[m[K’ [[01;35m[K-Wformat=[m[K]
+ 1423 |       ROS_WARN_COND(param_verbosity >= Verbosity::WARN, [01;35m[K"No reconnect_path setting, setting it to %f (rad)."[m[K, [32m[Kreconnect_path_[m[K);
+      |                                                         [01;35m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K  [32m[K~~~~~~~~~~~~~~~[m[K
+      |                                                                                                               [32m[K|[m[K
+      |                                                                                                               [32m[Kint[m[K
+[01m[K/opt/ros/noetic/include/ros/console.h:351:165:[m[K [01;36m[Knote: [m[Kin definition of macro ‘[01m[KROSCONSOLE_PRINT_AT_LOCATION_WITH_FILTER[m[K’
+  351 |     ::ros::console::print(filter, __rosconsole_define_location__loc.logger_, __rosconsole_define_location__loc.level_, __FILE__, __LINE__, __ROSCONSOLE_FUNCTION__, [01;36m[K__VA_ARGS__[m[K)
+      |                                                                                                                                                                     [01;36m[K^~~~~~~~~~~[m[K
+[01m[K/opt/ros/noetic/include/ros/console.h:390:7:[m[K [01;36m[Knote: [m[Kin expansion of macro ‘[01m[KROSCONSOLE_PRINT_AT_LOCATION[m[K’
+  390 |       [01;36m[KROSCONSOLE_PRINT_AT_LOCATION[m[K(__VA_ARGS__); \
+      |       [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/opt/ros/noetic/include/rosconsole/macros_generated.h:166:34:[m[K [01;36m[Knote: [m[Kin expansion of macro ‘[01m[KROS_LOG_COND[m[K’
+  166 | #define ROS_WARN_COND(cond, ...) [01;36m[KROS_LOG_COND[m[K(cond, ::ros::console::levels::Warn, ROSCONSOLE_DEFAULT_NAME, __VA_ARGS__)
+      |                                  [01;36m[K^~~~~~~~~~~~[m[K
+[01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1423:7:[m[K [01;36m[Knote: [m[Kin expansion of macro ‘[01m[KROS_WARN_COND[m[K’
+ 1423 |       [01;36m[KROS_WARN_COND[m[K(param_verbosity >= Verbosity::WARN, "No reconnect_path setting, setting it to %f (rad).", reconnect_path_);
+      |       [01;36m[K^~~~~~~~~~~~~[m[K
+[01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1423:100:[m[K [01;36m[Knote: [m[Kformat string is defined here
+ 1423 |       ROS_WARN_COND(param_verbosity >= Verbosity::WARN, "No reconnect_path setting, setting it to [01;36m[K%f[m[K (rad).", reconnect_path_);
+      |                                                                                                   [01;36m[K~^[m[K
+      |                                                                                                    [01;36m[K|[m[K
+      |                                                                                                    [01;36m[Kdouble[m[K
+      |                                                                                                   [32m[K%d[m[K
+In file included from [01m[K/opt/ros/noetic/include/ros/ros.h:40[m[K,
+                 from [01m[K/workspace/src/exploration/pci_general/include/pci_general/pci_general.h:5[m[K,
+                 from [01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1[m[K:
+[01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1430:57:[m[K [01;35m[Kwarning: [m[Kformat ‘[01m[K%f[m[K’ expects argument of type ‘[01m[Kdouble[m[K’, but argument 8 has type ‘[01m[Kint[m[K’ [[01;35m[K-Wformat=[m[K]
+ 1430 |       ROS_WARN_COND(param_verbosity >= Verbosity::WARN, [01;35m[K"No set_first_wp_speed setting, setting it to %f (rad)."[m[K, [32m[Kset_first_wp_speed_[m[K);
+      |                                                         [01;35m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K  [32m[K~~~~~~~~~~~~~~~~~~~[m[K
+      |                                                                                                                   [32m[K|[m[K
+      |                                                                                                                   [32m[Kint[m[K
+[01m[K/opt/ros/noetic/include/ros/console.h:351:165:[m[K [01;36m[Knote: [m[Kin definition of macro ‘[01m[KROSCONSOLE_PRINT_AT_LOCATION_WITH_FILTER[m[K’
+  351 |     ::ros::console::print(filter, __rosconsole_define_location__loc.logger_, __rosconsole_define_location__loc.level_, __FILE__, __LINE__, __ROSCONSOLE_FUNCTION__, [01;36m[K__VA_ARGS__[m[K)
+      |                                                                                                                                                                     [01;36m[K^~~~~~~~~~~[m[K
+[01m[K/opt/ros/noetic/include/ros/console.h:390:7:[m[K [01;36m[Knote: [m[Kin expansion of macro ‘[01m[KROSCONSOLE_PRINT_AT_LOCATION[m[K’
+  390 |       [01;36m[KROSCONSOLE_PRINT_AT_LOCATION[m[K(__VA_ARGS__); \
+      |       [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/opt/ros/noetic/include/rosconsole/macros_generated.h:166:34:[m[K [01;36m[Knote: [m[Kin expansion of macro ‘[01m[KROS_LOG_COND[m[K’
+  166 | #define ROS_WARN_COND(cond, ...) [01;36m[KROS_LOG_COND[m[K(cond, ::ros::console::levels::Warn, ROSCONSOLE_DEFAULT_NAME, __VA_ARGS__)
+      |                                  [01;36m[K^~~~~~~~~~~~[m[K
+[01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1430:7:[m[K [01;36m[Knote: [m[Kin expansion of macro ‘[01m[KROS_WARN_COND[m[K’
+ 1430 |       [01;36m[KROS_WARN_COND[m[K(param_verbosity >= Verbosity::WARN, "No set_first_wp_speed setting, setting it to %f (rad).", set_first_wp_speed_);
+      |       [01;36m[K^~~~~~~~~~~~~[m[K
+[01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1430:104:[m[K [01;36m[Knote: [m[Kformat string is defined here
+ 1430 |       ROS_WARN_COND(param_verbosity >= Verbosity::WARN, "No set_first_wp_speed setting, setting it to [01;36m[K%f[m[K (rad).", set_first_wp_speed_);
+      |                                                                                                       [01;36m[K~^[m[K
+      |                                                                                                        [01;36m[K|[m[K
+      |                                                                                                        [01;36m[Kdouble[m[K
+      |                                                                                                       [32m[K%d[m[K
+In file included from [01m[K/opt/ros/noetic/include/ros/ros.h:40[m[K,
+                 from [01m[K/workspace/src/exploration/pci_general/include/pci_general/pci_general.h:5[m[K,
+                 from [01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1[m[K:
+[01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1437:57:[m[K [01;35m[Kwarning: [m[Kformat ‘[01m[K%f[m[K’ expects argument of type ‘[01m[Kdouble[m[K’, but argument 8 has type ‘[01m[Kint[m[K’ [[01;35m[K-Wformat=[m[K]
+ 1437 |       ROS_WARN_COND(param_verbosity >= Verbosity::WARN, [01;35m[K"No pub_singple_wp setting, setting it to %f (rad)."[m[K, [32m[Kpub_singple_wp_[m[K);
+      |                                                         [01;35m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K  [32m[K~~~~~~~~~~~~~~~[m[K
+      |                                                                                                               [32m[K|[m[K
+      |                                                                                                               [32m[Kint[m[K
+[01m[K/opt/ros/noetic/include/ros/console.h:351:165:[m[K [01;36m[Knote: [m[Kin definition of macro ‘[01m[KROSCONSOLE_PRINT_AT_LOCATION_WITH_FILTER[m[K’
+  351 |     ::ros::console::print(filter, __rosconsole_define_location__loc.logger_, __rosconsole_define_location__loc.level_, __FILE__, __LINE__, __ROSCONSOLE_FUNCTION__, [01;36m[K__VA_ARGS__[m[K)
+      |                                                                                                                                                                     [01;36m[K^~~~~~~~~~~[m[K
+[01m[K/opt/ros/noetic/include/ros/console.h:390:7:[m[K [01;36m[Knote: [m[Kin expansion of macro ‘[01m[KROSCONSOLE_PRINT_AT_LOCATION[m[K’
+  390 |       [01;36m[KROSCONSOLE_PRINT_AT_LOCATION[m[K(__VA_ARGS__); \
+      |       [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/opt/ros/noetic/include/rosconsole/macros_generated.h:166:34:[m[K [01;36m[Knote: [m[Kin expansion of macro ‘[01m[KROS_LOG_COND[m[K’
+  166 | #define ROS_WARN_COND(cond, ...) [01;36m[KROS_LOG_COND[m[K(cond, ::ros::console::levels::Warn, ROSCONSOLE_DEFAULT_NAME, __VA_ARGS__)
+      |                                  [01;36m[K^~~~~~~~~~~~[m[K
+[01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1437:7:[m[K [01;36m[Knote: [m[Kin expansion of macro ‘[01m[KROS_WARN_COND[m[K’
+ 1437 |       [01;36m[KROS_WARN_COND[m[K(param_verbosity >= Verbosity::WARN, "No pub_singple_wp setting, setting it to %f (rad).", pub_singple_wp_);
+      |       [01;36m[K^~~~~~~~~~~~~[m[K
+[01m[K/workspace/src/exploration/pci_general/src/pci_general.cpp:1437:100:[m[K [01;36m[Knote: [m[Kformat string is defined here
+ 1437 |       ROS_WARN_COND(param_verbosity >= Verbosity::WARN, "No pub_singple_wp setting, setting it to [01;36m[K%f[m[K (rad).", pub_singple_wp_);
+      |                                                                                                   [01;36m[K~^[m[K
+      |                                                                                                    [01;36m[K|[m[K
+      |                                                                                                    [01;36m[Kdouble[m[K
+      |                                                                                                   [32m[K%d[m[K
+[ 50%] [32m[1mLinking CXX shared library /workspace/devel/.private/pci_general/lib/libpci_general.so[0m
+[ 50%] Built target pci_general
+[35m[1mScanning dependencies of target pci_general_ros_node[0m
+[ 75%] [32mBuilding CXX object CMakeFiles/pci_general_ros_node.dir/src/pci_general_ros_node.cpp.o[0m
+[100%] [32m[1mLinking CXX executable /workspace/devel/.private/pci_general/lib/pci_general/pci_general_ros_node[0m
+[100%] Built target pci_general_ros_node

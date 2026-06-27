@@ -1,0 +1,4 @@
+Symlinking /workspace/devel/lib/libgbplanner_ui.so
+Symlinking /workspace/devel/lib/pkgconfig/gbplanner_ui.pc
+Symlinking /workspace/devel/share/gbplanner_ui/cmake/gbplanner_uiConfig-version.cmake
+Symlinking /workspace/devel/share/gbplanner_ui/cmake/gbplanner_uiConfig.cmake

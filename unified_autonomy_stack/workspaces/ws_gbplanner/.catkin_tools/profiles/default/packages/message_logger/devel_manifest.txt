@@ -1,0 +1,7 @@
+misc/message_logger
+/workspace/devel/.private/message_logger/share/message_logger/cmake/message_loggerConfig.cmake /workspace/devel/share/message_logger/cmake/message_loggerConfig.cmake
+/workspace/devel/.private/message_logger/share/message_logger/cmake/message_loggerConfig-version.cmake /workspace/devel/share/message_logger/cmake/message_loggerConfig-version.cmake
+/workspace/devel/.private/message_logger/lib/libmessage_logger.so /workspace/devel/lib/libmessage_logger.so
+/workspace/devel/.private/message_logger/lib/pkgconfig/message_logger.pc /workspace/devel/lib/pkgconfig/message_logger.pc
+/workspace/devel/.private/message_logger/lib/message_logger/demo /workspace/devel/lib/message_logger/demo
+/workspace/devel/.private/message_logger/include/message_logger/log/log_messages_backend_config.hpp /workspace/devel/include/message_logger/log/log_messages_backend_config.hpp

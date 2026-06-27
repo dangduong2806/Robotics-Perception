@@ -1,0 +1,1 @@
+/workspace/devel/.private/theora_image_transport/lib/pkgconfig/theora_image_transport.pc

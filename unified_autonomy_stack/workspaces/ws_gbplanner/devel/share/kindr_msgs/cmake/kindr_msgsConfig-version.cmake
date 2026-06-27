@@ -1,0 +1,1 @@
+/workspace/devel/.private/kindr_msgs/share/kindr_msgs/cmake/kindr_msgsConfig-version.cmake

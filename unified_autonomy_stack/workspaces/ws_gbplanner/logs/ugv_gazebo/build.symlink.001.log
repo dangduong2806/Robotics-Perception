@@ -1,0 +1,3 @@
+Symlinking /workspace/devel/share/ugv_gazebo/cmake/ugv_gazeboConfig-version.cmake
+Symlinking /workspace/devel/share/ugv_gazebo/cmake/ugv_gazeboConfig.cmake
+Symlinking /workspace/devel/lib/pkgconfig/ugv_gazebo.pc

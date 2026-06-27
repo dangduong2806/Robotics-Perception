@@ -1,0 +1,4 @@
+Symlinking /workspace/devel/share/multi_dof_joint_trajectory_rviz_plugins/cmake/multi_dof_joint_trajectory_rviz_pluginsConfig.cmake
+Symlinking /workspace/devel/share/multi_dof_joint_trajectory_rviz_plugins/cmake/multi_dof_joint_trajectory_rviz_pluginsConfig-version.cmake
+Symlinking /workspace/devel/lib/libmulti_dof_joint_trajectory_rviz_plugins.so
+Symlinking /workspace/devel/lib/pkgconfig/multi_dof_joint_trajectory_rviz_plugins.pc

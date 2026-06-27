@@ -1,0 +1,1 @@
+/workspace/devel/.private/kindr_rviz_plugins/lib/pkgconfig/kindr_rviz_plugins.pc

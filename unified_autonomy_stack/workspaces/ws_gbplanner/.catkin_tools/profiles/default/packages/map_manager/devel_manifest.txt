@@ -1,0 +1,5 @@
+exploration/gbplanner_ros/map_manager
+/workspace/devel/.private/map_manager/share/map_manager/cmake/map_managerConfig-version.cmake /workspace/devel/share/map_manager/cmake/map_managerConfig-version.cmake
+/workspace/devel/.private/map_manager/share/map_manager/cmake/map_managerConfig.cmake /workspace/devel/share/map_manager/cmake/map_managerConfig.cmake
+/workspace/devel/.private/map_manager/lib/libmap_manager.so /workspace/devel/lib/libmap_manager.so
+/workspace/devel/.private/map_manager/lib/pkgconfig/map_manager.pc /workspace/devel/lib/pkgconfig/map_manager.pc

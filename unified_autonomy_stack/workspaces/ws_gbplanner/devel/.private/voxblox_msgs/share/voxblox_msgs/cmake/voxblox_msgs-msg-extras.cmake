@@ -1,0 +1,2 @@
+set(voxblox_msgs_MESSAGE_FILES "/workspace/src/mapping/voxblox/voxblox_msgs/msg/Block.msg;/workspace/src/mapping/voxblox/voxblox_msgs/msg/Layer.msg;/workspace/src/mapping/voxblox/voxblox_msgs/msg/Mesh.msg;/workspace/src/mapping/voxblox/voxblox_msgs/msg/MeshBlock.msg;/workspace/src/mapping/voxblox/voxblox_msgs/msg/VoxelEvaluationDetails.msg")
+set(voxblox_msgs_SERVICE_FILES "/workspace/src/mapping/voxblox/voxblox_msgs/srv/FilePath.srv")

@@ -1,0 +1,5 @@
+Symlinking /workspace/devel/lib/libgbplanner.so
+Symlinking /workspace/devel/lib/pkgconfig/gbplanner.pc
+Symlinking /workspace/devel/lib/gbplanner/gbplanner_node
+Symlinking /workspace/devel/share/gbplanner/cmake/gbplannerConfig.cmake
+Symlinking /workspace/devel/share/gbplanner/cmake/gbplannerConfig-version.cmake

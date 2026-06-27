@@ -1,0 +1,8 @@
+Linked: (/workspace/devel/.private/voxblox/share/voxblox/cmake/voxbloxConfig-version.cmake, /workspace/devel/share/voxblox/cmake/voxbloxConfig-version.cmake)
+Linked: (/workspace/devel/.private/voxblox/share/voxblox/cmake/voxbloxConfig.cmake, /workspace/devel/share/voxblox/cmake/voxbloxConfig.cmake)
+Linked: (/workspace/devel/.private/voxblox/share/voxblox/cmake/voxblox-extras.cmake, /workspace/devel/share/voxblox/cmake/voxblox-extras.cmake)
+Linked: (/workspace/devel/.private/voxblox/lib/libvoxblox_proto.so, /workspace/devel/lib/libvoxblox_proto.so)
+Linked: (/workspace/devel/.private/voxblox/lib/libvoxblox.so, /workspace/devel/lib/libvoxblox.so)
+Linked: (/workspace/devel/.private/voxblox/lib/pkgconfig/voxblox.pc, /workspace/devel/lib/pkgconfig/voxblox.pc)
+Linked: (/workspace/devel/.private/voxblox/lib/voxblox/test_load_esdf, /workspace/devel/lib/voxblox/test_load_esdf)
+Linked: (/workspace/devel/.private/voxblox/lib/voxblox/tsdf_to_esdf, /workspace/devel/lib/voxblox/tsdf_to_esdf)

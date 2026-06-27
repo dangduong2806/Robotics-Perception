@@ -1,0 +1,4 @@
+Symlinking /workspace/devel/lib/grid_map_loader/grid_map_loader
+Symlinking /workspace/devel/lib/pkgconfig/grid_map_loader.pc
+Symlinking /workspace/devel/share/grid_map_loader/cmake/grid_map_loaderConfig.cmake
+Symlinking /workspace/devel/share/grid_map_loader/cmake/grid_map_loaderConfig-version.cmake

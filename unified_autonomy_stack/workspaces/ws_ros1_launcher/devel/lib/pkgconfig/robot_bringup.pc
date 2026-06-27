@@ -1,0 +1,1 @@
+/workspace/devel/.private/robot_bringup/lib/pkgconfig/robot_bringup.pc

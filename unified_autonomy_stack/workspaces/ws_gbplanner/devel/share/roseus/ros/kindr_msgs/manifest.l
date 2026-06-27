@@ -1,0 +1,1 @@
+/workspace/devel/.private/kindr_msgs/share/roseus/ros/kindr_msgs/manifest.l

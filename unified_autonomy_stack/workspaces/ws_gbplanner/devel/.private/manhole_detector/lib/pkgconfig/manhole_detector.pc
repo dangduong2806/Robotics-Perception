@@ -1,0 +1,8 @@
+prefix=/workspace/devel/.private/manhole_detector
+
+Name: manhole_detector
+Description: Description of manhole_detector
+Version: 0.0.0
+Cflags: -I/workspace/src/exploration/manhole_detector_ros/include
+Libs: -L${prefix}/lib -lmanhole_detector
+Requires: roscpp pcl_conversions pcl_ros cv_bridge image_transport std_srvs std_msgs nav_msgs sensor_msgs geometry_msgs visualization_msgs planner_msgs planner_common tf2 tf2_ros tf2_geometry_msgs tf_conversions

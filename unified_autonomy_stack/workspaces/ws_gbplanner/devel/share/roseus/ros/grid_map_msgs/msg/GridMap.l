@@ -1,0 +1,1 @@
+/workspace/devel/.private/grid_map_msgs/share/roseus/ros/grid_map_msgs/msg/GridMap.l

@@ -1,0 +1,1 @@
+/workspace/devel/.private/voxblox_msgs/share/gennodejs/ros/voxblox_msgs/msg/_index.js

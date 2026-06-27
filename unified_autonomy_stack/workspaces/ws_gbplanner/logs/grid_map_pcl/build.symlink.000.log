@@ -1,0 +1,6 @@
+Symlinking /workspace/devel/lib/libgrid_map_pcl.so
+Symlinking /workspace/devel/lib/grid_map_pcl/grid_map_pcl_loader_node
+Symlinking /workspace/devel/lib/grid_map_pcl/pointcloud_publisher_node
+Symlinking /workspace/devel/lib/pkgconfig/grid_map_pcl.pc
+Symlinking /workspace/devel/share/grid_map_pcl/cmake/grid_map_pclConfig-version.cmake
+Symlinking /workspace/devel/share/grid_map_pcl/cmake/grid_map_pclConfig.cmake

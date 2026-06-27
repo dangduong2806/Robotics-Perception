@@ -1,0 +1,5 @@
+mapping/voxblox/voxblox_rviz_plugin
+/workspace/devel/.private/voxblox_rviz_plugin/share/voxblox_rviz_plugin/cmake/voxblox_rviz_pluginConfig.cmake /workspace/devel/share/voxblox_rviz_plugin/cmake/voxblox_rviz_pluginConfig.cmake
+/workspace/devel/.private/voxblox_rviz_plugin/share/voxblox_rviz_plugin/cmake/voxblox_rviz_pluginConfig-version.cmake /workspace/devel/share/voxblox_rviz_plugin/cmake/voxblox_rviz_pluginConfig-version.cmake
+/workspace/devel/.private/voxblox_rviz_plugin/lib/libvoxblox_rviz_plugin.so /workspace/devel/lib/libvoxblox_rviz_plugin.so
+/workspace/devel/.private/voxblox_rviz_plugin/lib/pkgconfig/voxblox_rviz_plugin.pc /workspace/devel/lib/pkgconfig/voxblox_rviz_plugin.pc

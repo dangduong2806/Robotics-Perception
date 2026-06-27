@@ -1,0 +1,7 @@
+exploration/manhole_detector_ros
+/workspace/devel/.private/manhole_detector/share/manhole_detector/cmake/manhole_detectorConfig-version.cmake /workspace/devel/share/manhole_detector/cmake/manhole_detectorConfig-version.cmake
+/workspace/devel/.private/manhole_detector/share/manhole_detector/cmake/manhole_detectorConfig.cmake /workspace/devel/share/manhole_detector/cmake/manhole_detectorConfig.cmake
+/workspace/devel/.private/manhole_detector/lib/libmanhole_detector.so /workspace/devel/lib/libmanhole_detector.so
+/workspace/devel/.private/manhole_detector/lib/pkgconfig/manhole_detector.pc /workspace/devel/lib/pkgconfig/manhole_detector.pc
+/workspace/devel/.private/manhole_detector/lib/manhole_detector/manhole_detector_node /workspace/devel/lib/manhole_detector/manhole_detector_node
+/workspace/devel/.private/manhole_detector/lib/manhole_detector/depth_img_publisher /workspace/devel/lib/manhole_detector/depth_img_publisher

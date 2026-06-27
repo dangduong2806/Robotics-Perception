@@ -1,0 +1,1 @@
+/workspace/devel/.private/kindr_msgs/share/gennodejs/ros/kindr_msgs/_index.js

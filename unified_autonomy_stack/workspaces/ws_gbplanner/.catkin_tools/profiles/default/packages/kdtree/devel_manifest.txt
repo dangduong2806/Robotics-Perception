@@ -1,0 +1,5 @@
+exploration/gbplanner_ros/kdtree
+/workspace/devel/.private/kdtree/share/kdtree/cmake/kdtreeConfig.cmake /workspace/devel/share/kdtree/cmake/kdtreeConfig.cmake
+/workspace/devel/.private/kdtree/share/kdtree/cmake/kdtreeConfig-version.cmake /workspace/devel/share/kdtree/cmake/kdtreeConfig-version.cmake
+/workspace/devel/.private/kdtree/lib/libkdtree.so /workspace/devel/lib/libkdtree.so
+/workspace/devel/.private/kdtree/lib/pkgconfig/kdtree.pc /workspace/devel/lib/pkgconfig/kdtree.pc

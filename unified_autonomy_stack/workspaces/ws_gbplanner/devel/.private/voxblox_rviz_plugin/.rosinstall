@@ -1,0 +1,2 @@
+- setup-file:
+    local-name: /workspace/devel/.private/voxblox_rviz_plugin/setup.sh

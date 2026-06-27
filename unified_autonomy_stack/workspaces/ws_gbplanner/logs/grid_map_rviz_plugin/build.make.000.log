@@ -1,0 +1,16 @@
+[35m[1mScanning dependencies of target grid_map_rviz_plugin_autogen[0m
+[  8%] [34m[1mAutomatic MOC for target grid_map_rviz_plugin[0m
+[  8%] Built target grid_map_rviz_plugin_autogen
+[ 16%] [34m[1mGenerating include/grid_map_rviz_plugin/modified/moc_frame_manager.cpp[0m
+[ 25%] [34m[1mGenerating include/grid_map_rviz_plugin/moc_GridMapDisplay.cpp[0m
+[ 33%] [34m[1mGenerating include/grid_map_rviz_plugin/modified/moc_message_filter_display.cpp[0m
+[35m[1mScanning dependencies of target grid_map_rviz_plugin[0m
+[ 41%] [32mBuilding CXX object CMakeFiles/grid_map_rviz_plugin.dir/grid_map_rviz_plugin_autogen/mocs_compilation.cpp.o[0m
+[ 50%] [32mBuilding CXX object CMakeFiles/grid_map_rviz_plugin.dir/src/GridMapDisplay.cpp.o[0m
+[ 58%] [32mBuilding CXX object CMakeFiles/grid_map_rviz_plugin.dir/src/GridMapVisual.cpp.o[0m
+[ 66%] [32mBuilding CXX object CMakeFiles/grid_map_rviz_plugin.dir/src/GridMapColorMaps.cpp.o[0m
+[ 75%] [32mBuilding CXX object CMakeFiles/grid_map_rviz_plugin.dir/include/grid_map_rviz_plugin/moc_GridMapDisplay.cpp.o[0m
+[ 83%] [32mBuilding CXX object CMakeFiles/grid_map_rviz_plugin.dir/include/grid_map_rviz_plugin/modified/moc_message_filter_display.cpp.o[0m
+[ 91%] [32mBuilding CXX object CMakeFiles/grid_map_rviz_plugin.dir/include/grid_map_rviz_plugin/modified/moc_frame_manager.cpp.o[0m
+[100%] [32m[1mLinking CXX shared library /workspace/devel/.private/grid_map_rviz_plugin/lib/libgrid_map_rviz_plugin.so[0m
+[100%] Built target grid_map_rviz_plugin

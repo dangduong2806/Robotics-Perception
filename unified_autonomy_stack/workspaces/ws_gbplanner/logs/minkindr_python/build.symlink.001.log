@@ -1,0 +1,6 @@
+Symlinking /workspace/devel/share/minkindr_python/cmake/minkindr_pythonConfig-version.cmake
+Symlinking /workspace/devel/share/minkindr_python/cmake/minkindr_pythonConfig.cmake
+Symlinking /workspace/devel/lib/libminkindr_python.so
+Symlinking /workspace/devel/lib/python3/dist-packages/minkindr/libminkindr_python.so
+Symlinking /workspace/devel/lib/python3/dist-packages/minkindr/__init__.py
+Symlinking /workspace/devel/lib/pkgconfig/minkindr_python.pc
