@@ -4,7 +4,7 @@ from src.core import ControlCommand
 class GroundPathController:
     """Converts planner output into ground robot velocity commands."""
 
-    def __init__(self, cmd_topic="/smb_arl/cmd/vel", linear_speed=0.25, angular_speed=0.6):
+    def __init__(self, cmd_topic="/smb_arl/cmd/vel", linear_speed=1.5, angular_speed=1.0):
         self.cmd_topic = cmd_topic
         self.linear_speed = float(linear_speed)
         self.angular_speed = float(angular_speed)

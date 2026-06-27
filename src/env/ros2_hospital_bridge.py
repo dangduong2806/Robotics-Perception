@@ -48,15 +48,46 @@ class Ros2HospitalBridge:
             self._on_point_cloud,
             10,
         )
-        self.node.get_logger().info(
-            f"ROS2 hospital bridge live: cmd_vel={self.topics['cmd_vel']}, "
-            f"odom={self.topics['odom']}, lidar={self.topics['lidar_points']}"
+        
+        # Thêm Subscription cho RGB Camera
+        from sensor_msgs.msg import Image
+        from cv_bridge import CvBridge
+        self.Image = Image
+        self.cv_bridge = CvBridge()
+        self.latest_rgb = None
+        
+        self.rgb_sub = self.node.create_subscription(
+            self.Image,
+            self.topics["rgb"],
+            self._on_rgb,
+            10,
         )
 
+        self.node.get_logger().info(
+            f"ROS2 hospital bridge live: cmd_vel={self.topics['cmd_vel']}, "
+            f"odom={self.topics['odom']}, lidar={self.topics['lidar_points']}, rgb={self.topics['rgb']}"
+        )
+        
+        # Start background spinning thread to process all incoming messages
+        import threading
+        self.executor = self.rclpy.executors.SingleThreadedExecutor()
+        self.executor.add_node(self.node)
+        self.spin_thread = threading.Thread(target=self.executor.spin, daemon=True)
+        self.spin_thread.start()
+
+    def _on_rgb(self, msg):
+        try:
+            # VLM cần ảnh hệ màu RGB
+            cv_image = self.cv_bridge.imgmsg_to_cv2(msg, "rgb8")
+            self.latest_rgb = cv_image
+        except Exception as e:
+            self.node.get_logger().error(f"Failed to convert RGB image: {e}")
+
     def observe(self):
-        self.spin_once(timeout_sec=0.05)
+        # We don't need manual spin_once since the background thread handles it
+        time.sleep(0.05) # slight delay to ensure latest frames if needed
         return Observation(
-            rgb=None,
+            rgb=self.latest_rgb,
             depth=None,
             point_cloud=self.latest_point_cloud,
             odom=self.latest_odom or Pose2D(),
@@ -65,6 +96,7 @@ class Ros2HospitalBridge:
                 "ros2_live": True,
                 "has_odom": self.latest_odom is not None,
                 "has_point_cloud": self.latest_point_cloud is not None,
+                "has_rgb": self.latest_rgb is not None,
             },
             topics=self.topics,
         )
@@ -112,7 +144,10 @@ class Ros2HospitalBridge:
         self.node.destroy_node()
 
     def spin_once(self, timeout_sec=0.0):
-        self.rclpy.spin_once(self.node, timeout_sec=timeout_sec)
+        # We use a background thread for spinning now, so manual spin_once is disabled
+        # Just sleep to preserve timing behavior
+        if timeout_sec > 0:
+            time.sleep(timeout_sec)
 
     def _on_odom(self, msg):
         q = msg.pose.pose.orientation

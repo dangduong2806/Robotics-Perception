@@ -19,11 +19,11 @@
     <!-- <arg name="x" default="40"/>
     <arg name="y" default="5"/> -->
     <arg name="x" default="0"/>
-    <arg name="y" default="5"/>
+    <arg name="y" default="15"/>
     <arg name="z" default="0.5"/>
     <arg name="R" default="0.0"/>
     <arg name="P" default="0.0"/>
-    <arg name="Y" default="0.0"/>
+    <arg name="Y" default="-1.570796"/> <!-- Góc xoay quanh trục Z (Yaw): -1.57 = quay 90 độ sang phải -->
 
     <!-- spawn world -->
     <set_env name="GZ_SIM_RESOURCE_PATH" value="$(find-pkg-share subt_cave_sim):$(find-pkg-share subt_cave_sim)/models:$(find-pkg-share ugv_gz)/resources/:$(find-pkg-share ugv_gz)/resources/robots:$(find-pkg-share rmf_gz)/resources/:$(find-pkg-share rmf_gz)/resources/robots"/>

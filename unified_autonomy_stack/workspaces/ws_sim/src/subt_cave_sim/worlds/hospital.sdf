@@ -1317,7 +1317,7 @@
 
     <!-- Global Overhead Camera for 3rd Person View -->
     <model name="global_camera_model">
-      <pose>0 5 2.8 0 1.570796 0</pose> <!-- Under ceiling, looking down at lobby -->
+      <pose>0 15 10.0 0 1.570796 0</pose> <!-- High up, looking down at the center of the hallway (Y=15) -->
       <static>true</static>
       <link name="link">
         <sensor name="global_cam" type="camera">

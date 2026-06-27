@@ -24,3 +24,20 @@ docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec 
 **Lưu ý:**
 - Bắt buộc phải thêm `'numpy<2'` vào lệnh pip install để tránh lỗi `_ARRAY_API` xung đột với cv_bridge.
 - Lệnh này chỉ hiện cửa sổ camera NẾU Terminal 1 đã spawn xong robot thành công (đã qua 100 giây). Nếu chạy trước đó, nó sẽ treo ở "Waiting for images...".
+
+## 3. Mở Terminal 3: Chạy Workflow Tự Hành (Dùng VLM)
+Mở terminal thứ 3, cd vào `unified_autonomy_stack`. Để AI có thể nhận diện vật thể và tự động lên lịch trình di chuyển, chúng ta sẽ gọi file `main.py` của dự án với cờ `--detector vlm` (thay vì `none`).
+
+Bạn có thể cấu hình Token trong file `.env` hoặc truyền trực tiếp vào biến môi trường:
+
+```bash
+# Export Token (nếu chưa có trong file .env)
+export HF_API_TOKEN="hf_XXXXXXXXXXXXXXXX"
+
+export DOMAIN_ID=0
+docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec -e HF_API_TOKEN=$HF_API_TOKEN ros2_launch_ugv_sim bash -c "source /opt/ros/humble/setup.bash && source /workspace/install/setup.bash && pip install 'numpy<2' requests opencv-python huggingface_hub pyyaml && cd /workspace/src/C2-App-139 && python3 main.py --env-config configs/hospital_rosnav_live.yaml --detector vlm --target bed --max-steps 20 --output-dir /tmp/c2_hospital_live"
+```
+
+**Lưu ý:**
+- Bắt buộc phải dùng `--detector vlm` thì VLM (Qwen2-VL) mới được kích hoạt.
+- Việc robot báo "Chưa có RGB live từ ROS adapter" ở những lần chạy trước là do lỗi mất Camera ở thế giới ảo (như đã giải thích ở trên). Bây giờ Camera đã hoạt động, VLM sẽ nhận được ảnh bình thường!
