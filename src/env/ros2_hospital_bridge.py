@@ -35,6 +35,9 @@ class Ros2HospitalBridge:
             self.rclpy.init(args=None)
 
         self.node = self.rclpy.create_node(node_name)
+        
+        from rclpy.qos import qos_profile_sensor_data
+        
         self.cmd_pub = self.node.create_publisher(self.Twist, self.topics["cmd_vel"], 10)
         self.odom_sub = self.node.create_subscription(
             self.Odometry,
@@ -46,7 +49,7 @@ class Ros2HospitalBridge:
             self.PointCloud2,
             self.topics["lidar_points"],
             self._on_point_cloud,
-            10,
+            qos_profile_sensor_data,
         )
         
         # Thêm Subscription cho RGB Camera
@@ -60,7 +63,7 @@ class Ros2HospitalBridge:
             self.Image,
             self.topics["rgb"],
             self._on_rgb,
-            10,
+            qos_profile_sensor_data,
         )
 
         self.node.get_logger().info(

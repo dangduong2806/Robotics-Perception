@@ -2,6 +2,7 @@
 # Usage:
 #   docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml --profile launch up ros2_launch_ugv_sim
 services:
+  # 1. Simulator Container (Gazebo + ROS2 + C2 Scripts)
   ros2_launch_ugv_sim:
     command: bash /workspace/scripts/launch_c2_ugv_sim.sh
     environment:
@@ -9,3 +10,35 @@ services:
     volumes:
       - ..:/workspace/src/C2-App-139:rw
       - ./scripts/launch_c2_ugv_sim.sh:/workspace/scripts/launch_c2_ugv_sim.sh:ro
+
+  # 2. Proxy Container (Exposes Backend port 8000 to Windows Desktop)
+  # This avoids the Docker Desktop Windows host-networking bug.
+  backend_proxy:
+    image: nginx:alpine
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - c2_net
+
+  # 3. Frontend Container (React + Vite)
+  frontend_ui:
+    image: node:20-alpine
+    working_dir: /app
+    ports:
+      - "3000:3000"
+    volumes:
+      - ../src/frontend:/app
+    command: >
+      sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 3000"
+    networks:
+      - c2_net
+
+networks:
+  c2_net:
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.28.0.0/16
+          gateway: 172.28.0.1

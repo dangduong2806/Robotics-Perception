@@ -104,6 +104,10 @@ def main():
             output_dir=args.output_dir
         )
         
+        # Start Web Dashboard background thread
+        from src.backend.api import start_dashboard
+        start_dashboard(runner, port=8080)
+        
         runner.run()
         
     except Exception as e:
