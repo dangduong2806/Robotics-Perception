@@ -10,13 +10,17 @@ class GroundPathController:
         self.angular_speed = float(angular_speed)
 
     def compute(self, plan, observation, perception=None):
+        from src.core import shared_robot_state
+        linear_speed = shared_robot_state.max_linear_speed
+        angular_speed = shared_robot_state.max_angular_speed
+
         if plan.done:
             return ControlCommand(discrete_action="Pass", topic=self.cmd_topic)
 
         if plan.mode == "avoid_obstacle":
             return ControlCommand(
                 linear_x=0.0,
-                angular_z=self.angular_speed,
+                angular_z=angular_speed,
                 discrete_action="RotateLeft",
                 topic=self.cmd_topic,
                 metadata={"reason": plan.reason},
@@ -26,7 +30,7 @@ class GroundPathController:
             detection = perception.detections[0] if perception and perception.detections else None
             turn_action = self._alignment_action(detection, observation)
             if turn_action:
-                angular = self.angular_speed if turn_action == "RotateLeft" else -self.angular_speed
+                angular = angular_speed if turn_action == "RotateLeft" else -angular_speed
                 return ControlCommand(
                     linear_x=0.0,
                     angular_z=angular,
@@ -36,7 +40,7 @@ class GroundPathController:
                 )
 
         # Use planner's target waypoint if available
-        cmd_x = self.linear_speed if plan.waypoints and plan.waypoints[0].x > 0 else 0.0
+        cmd_x = linear_speed if plan.waypoints and plan.waypoints[0].x > 0 else 0.0
         cmd_z = plan.waypoints[0].yaw if plan.waypoints else 0.0
 
         return ControlCommand(

@@ -16,6 +16,8 @@ class RobotState:
         self._status: str = "EXPLORE" # e.g. "EXPLORE", "NAVIGATE", "STOP"
         self._battery: int = 89
         self._speed: float = 0.0
+        self._max_linear_speed: float = 1.5
+        self._max_angular_speed: float = 1.0
 
     @property
     def latest_rgb(self) -> Optional[np.ndarray]:
@@ -86,6 +88,26 @@ class RobotState:
     def speed(self, value: float):
         with self._lock:
             self._speed = value
+
+    @property
+    def max_linear_speed(self) -> float:
+        with self._lock:
+            return self._max_linear_speed
+
+    @max_linear_speed.setter
+    def max_linear_speed(self, value: float):
+        with self._lock:
+            self._max_linear_speed = value
+
+    @property
+    def max_angular_speed(self) -> float:
+        with self._lock:
+            return self._max_angular_speed
+
+    @max_angular_speed.setter
+    def max_angular_speed(self, value: float):
+        with self._lock:
+            self._max_angular_speed = value
 
 # Shared singleton instance
 shared_robot_state = RobotState()

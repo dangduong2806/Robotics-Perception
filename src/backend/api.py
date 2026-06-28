@@ -8,7 +8,6 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from src.core import shared_robot_state, shared_mission_manager
-from src.perception.intent_classifier import VlmIntentClassifier
 
 app = FastAPI(title="C2 Autonomy Dashboard API")
 
@@ -85,20 +84,11 @@ class ChatRequest(BaseModel):
 @app.post("/api/chat")
 async def chat_vlm(req: ChatRequest):
     """
-    Nhận lệnh từ giao diện Web, gọi VLM Intent Classifier để dịch ý định (intent),
-    và đẩy vào Mission Manager Queue. FastAPI đóng vai trò Gateway thuần túy.
+    Nhận lệnh từ giao diện Web, gọi Embodied Agent (LLM) suy luận và gọi Tool tương ứng.
+    FastAPI đóng vai trò Gateway thuần túy.
     """
-    # 1. Gateway dịch ý định bằng VlmIntentClassifier
-    intent = VlmIntentClassifier.classify(req.message)
-    
-    # 2. Đẩy ý định mới vào hàng đợi nhiệm vụ để Planner đọc ở vòng lặp kế tiếp
-    shared_mission_manager.push_mission(intent)
-    
-    # 3. Trả về phản hồi cho người dùng
-    mode_text = intent["mode"].upper()
-    target_text = f" -> {intent['target']}" if intent["target"] else ""
-    response = f"VLM Gateway: Đã phân tích ý định và thêm vào hàng đợi: {mode_text}{target_text}"
-    
+    from src.agent.embodied_agent import shared_embodied_agent
+    response = shared_embodied_agent.chat(req.message)
     return {"response": response}
 
 def run_uvicorn(port):

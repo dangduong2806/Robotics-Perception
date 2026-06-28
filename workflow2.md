@@ -10,16 +10,41 @@ Tài liệu này mô tả chi tiết luồng dữ liệu, tương tác mạng v�
 graph TD
     %% Tầng mô phỏng & ROS
     subgraph Sim_ROS ["MÔI TRƯỜNG MÔ PHỎNG & ROS2 (Host VM Network)"]
-        GZ[Gazebo Simulator] -- "/smb_arl/cam/rgb (sensor_data)" --> Bridge[ROS2 Hospital Bridge]
+        GZ[Gazebo Simulator] -- "1. /smb_arl/cam/rgb" --> Bridge[ROS2 Hospital Bridge]
+        GZ -- "2. /global_camera/image" --> Bridge
+        GZ -- "3. /smb_arl/odom" --> Bridge
         CmdSub[/smb_arl/cmd/vel] --> GZ
     end
 
-    %% Tầng Core AI & FastAPI (Chạy trong container ros2_launch_ugv_sim ở chế độ Host Network)
-    subgraph Core_AI ["CORE PIPELINE & FASTAPI (ros2_launch_ugv_sim: host mode)"]
+    %% Tầng Trạng thái & Nhiệm vụ trung gian (Decoupled Core Core)
+    subgraph Core_Data ["CORE DATA CONTAINERS (Tách biệt logic)"]
+        State[RobotState (shared_robot_state)]
+        Queue[MissionManager (shared_mission_manager)]
+    end
+
+    %% Cập nhật Telemetry từ Bridge sang RobotState
+    Bridge -- "Ghi telemetry: pose, speed, rgb, top" --> State
+
+    %% Tầng Core AI (Chạy trong container ros2_launch_ugv_sim ở chế độ Host Network)
+    subgraph Core_AI ["CORE PIPELINE RUNNER (ros2_launch_ugv_sim)"]
         Runner[Autonomy Workflow Runner]
-        Bridge -- "Zero-Copy memory sharing (latest_rgb)" --> API[FastAPI Web Server :8080]
-        API -- "Thay đổi global_runner.mission ở Runtime" --> Runner
-        Runner -- "Tính toán vận tốc & publish" --> CmdSub
+        Runner -- "1. Pop nhiệm vụ tiếp theo" --> Queue
+        Runner -- "2. Lập kế hoạch & Cập nhật trạng thái" --> State
+        Runner -- "3. Tính toán vận tốc & publish" --> CmdSub
+    end
+
+    %% Tầng API Gateway & LLM Agent (FastAPI chạy song song với Runner trong ros2_launch_ugv_sim)
+    subgraph API_Gateway ["API GATEWAY & EMBODIED AGENT"]
+        API[FastAPI Web Server :8080]
+        Agent[EmbodiedAgent - LLM Mind]
+        
+        API -- "1. Gửi tin nhắn Chat" --> Agent
+        API -- "2. Đọc ảnh camera & odom" --> State
+        
+        %% Trực quan hóa Tool Calling
+        Agent -- "Tool: get_robot_telemetry / set_robot_speed" --> State
+        Agent -- "Tool: ask_vision_vqa (VLM)" --> State
+        Agent -- "Tool: navigate / stop" --> Queue
     end
 
     %% Tầng mạng Docker Bridge
@@ -32,8 +57,9 @@ graph TD
     subgraph User_Interface ["GIAO DIỆN NGƯỜI DÙNG (Windows Host Browser)"]
         Vite[Vite React Server :3000] --> Browser["Trình duyệt (http://localhost:3000)"]
         Browser -- "Load trang & chạy code JS" --> Vite
-        Browser -- "1. Lấy Stream Camera: /stream/front" --> Proxy
+        Browser -- "1. Lấy Stream Camera: /stream/front & /stream/top" --> Proxy
         Browser -- "2. Gửi lệnh VLM Chat: /api/chat" --> Proxy
+        Browser -- "3. Pull Telemetry động: /api/status (500ms)" --> Proxy
     end
 ```
 
@@ -41,20 +67,28 @@ graph TD
 
 ## 2. Chi tiết luồng dữ liệu (Data Pipeline)
 
-### Luồng 1: Stream hình ảnh thời gian thực (Camera Stream)
-1. **Gazebo** render các khung cảnh 3D của bệnh viện ở tần số cao.
-2. Cầu nối **`ros_gz_image`** đẩy luồng ảnh thô vào topic `/smb_arl/cam/rgb` sử dụng cấu hình QoS `sensor_data` (Best Effort).
-3. **`Ros2HospitalBridge`** (chạy bên trong thread của `main.py`) subcribe topic trên và lưu trữ frame ảnh RGB mới nhất dưới dạng mảng Numpy vào biến nội bộ `latest_rgb`.
-4. Một thread độc lập chạy **FastAPI Server** (`api.py`) liên tục đọc trực tiếp biến `latest_rgb` (Zero-copy, chia sẻ bộ nhớ vì cùng chung tiến trình Python).
-5. FastAPI mã hóa ảnh RGB thành ảnh `.jpg` thông qua OpenCV (`cv2.imencode`) và yield ra luồng **MJPEG stream** tại HTTP endpoint `/stream/front`.
-6. Client (Trình duyệt của người dùng) kết nối qua cổng **`8000` của Nginx Proxy**. Nginx đứng ở mạng Bridge nhận yêu cầu và chuyển tiếp (Proxy pass) qua Gateway của host `172.28.0.1:8080` để đi vào container của ROS2. Luồng Video hiển thị trực tiếp lên hình nền chính của UI.
+### Luồng 1: Stream hình ảnh kép thời gian thực (Dual Camera Stream)
+1. **Gazebo** render các góc nhìn của Robot (First-Person View) và góc nhìn từ trên cao (Global Overhead View).
+2. Các topic `/smb_arl/cam/rgb` và `/global_camera/image` được đẩy về ROS2 thông qua QoS `sensor_data` (Best Effort).
+3. **`Ros2HospitalBridge`** lắng nghe cả 2 topic, tự động chuyển đổi thành ma trận ảnh qua `CvBridge` và ghi trực tiếp vào thuộc tính tương ứng `latest_rgb` và `latest_top` của thực thể [shared_robot_state](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/src/core/robot_state.py).
+4. **FastAPI Gateway** (`api.py`) mở hai endpoint `/stream/front` và `/stream/top` đọc trực tiếp từ `shared_robot_state` (Zero-copy) và stream dưới dạng MJPEG.
+5. Trình duyệt React của Client kết nối qua **Nginx Proxy cổng 8000** để lấy đồng thời cả hai luồng video mượt mà, hiển thị song song ở hình nền chính và khung Minimap góc trái dưới.
 
-### Luồng 2: Tương tác người dùng thông qua VLM Chat (User-in-the-loop)
-1. Người dùng nhập câu lệnh tự nhiên (ví dụ: *"Dừng lại"*, *"Khám phá hành lang"*, *"Đi tới phòng bệnh"*) trên Web UI.
-2. Trình duyệt gửi request POST tới `http://localhost:8000/api/chat` kèm nội dung chat.
-3. Nginx chuyển tiếp request tới `172.28.0.1:8080/api/chat`.
-4. FastAPI tiếp nhận câu lệnh, thực hiện so khớp từ khóa (hoặc gọi mô hình VLM suy luận nếu bật detector VLM) để thay đổi thuộc tính `global_runner.mission` của hệ thống tự hành tại Runtime (ví dụ: chuyển đổi `mission_mode` từ `explore` sang `stop` hoặc đổi `target` sang `door`).
-5. Ở vòng lặp tiếp theo của `AutonomyWorkflowRunner`, planner sẽ đọc `mission` mới và ngay lập tức đưa ra quyết định di chuyển tương ứng, tạo thành vòng lặp đóng (closed-loop) có sự can thiệp của con người.
+### Luồng 2: Tương tác người dùng thông qua VLM Chat Gateway (LLM Agent & Tool Calling)
+1. Người dùng gõ câu lệnh điều khiển tự nhiên (ví dụ: *"Robot hãy đi đến phòng bệnh số 3"*, *"Tăng tốc độ robot lên 2.5 m/s"*, hoặc *"Phía trước có người không?"*) trên Web Chat.
+2. Câu lệnh được gửi dưới dạng POST tới `/api/chat` của Nginx Proxy ➔ FastAPI.
+3. FastAPI đóng vai trò Gateway nhận message và chuyển giao lập tức cho **[EmbodiedAgent](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/src/agent/embodied_agent.py)**.
+4. `EmbodiedAgent` sử dụng OpenAI Chat Completion (ví dụ: `gpt-4o-mini`) có cấu hình **Tool Calling** để phân tích câu lệnh:
+   *   Nếu người dùng yêu cầu di chuyển ➔ Agent tự động chọn gọi Tool `navigate_to_room(target)` ➔ Tool này ghi dữ liệu nhiệm vụ vào hàng đợi `shared_mission_manager`.
+   *   Nếu người dùng yêu cầu thay đổi tốc độ ➔ Agent gọi Tool `set_robot_speed(linear_speed, angular_speed)` ➔ Cập nhật giá trị vào `shared_robot_state`. Ở chu kỳ tiếp theo, **Controller** (`ground_controller.py`) sẽ đọc giá trị này và áp vận tốc tối đa mới lên robot.
+   *   Nếu người dùng hỏi VQA về cảnh quan ➔ Agent tự động chọn gọi Tool `ask_vision_vqa(question)` ➔ Tool này lấy ảnh RGB thực tế từ `shared_robot_state.latest_rgb` gửi lên **GPT-4o-mini (OpenAI VLM)** để phân tích nhanh và trả về câu trả lời đáng tin cậy.
+   *   Nếu người dùng hỏi về pin/vận tốc ➔ Agent gọi Tool `get_robot_telemetry()`.
+5. Đầu mỗi chu kỳ chạy (`Step`) của [AutonomyWorkflowRunner](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/src/pipeline/autonomy_workflow.py), Runner sẽ lấy nhiệm vụ tiếp theo từ hàng đợi `shared_mission_manager`, đồng bộ mục tiêu sang `shared_robot_state`, và đưa vào bộ lập kế hoạch (Planner) để đổi hướng di chuyển thực tế của Robot.
+
+### Luồng 3: Cập nhật Telemetry động lên Dashboard (Dashboard Polling)
+1. Trong lúc di chuyển, `Ros2HospitalBridge` liên tục nhận odom từ `/smb_arl/odom` và ghi tọa độ pose (`x`, `y`, `yaw`) cùng tốc độ thực tế (`speed`) vào `shared_robot_state`.
+2. Trình duyệt Web gửi request GET định kỳ mỗi **500ms** tới endpoint `/api/status`.
+3. Giao diện React giải nén kết quả và hiển thị trực tiếp lên các đồng hồ đo của Dashboard (SPEED, BATTERY, STATE). Chỉ số SPEED và trạng thái STATE sẽ thay đổi động theo từng phản ứng thực tế của xe trong mô phỏng.
 
 ---
 
@@ -72,13 +106,14 @@ graph TD
 | :--- | :--- | :--- |
 | **Vai trò người dùng** | Thụ động (Chỉ theo dõi qua Terminal hoặc xem video lưu sau khi hoàn thành nhiệm vụ). | Chủ động tương tác thời gian thực thông qua Chatbot VLM và màn hình giám sát. |
 | **Kiến trúc mạng** | Đơn luồng, chạy thuần túy trên mạng Host (`network_mode: host`) của ROS2. | Đa dịch vụ kết hợp: Mạng Host (dành cho ROS2) liên kết với mạng Bridge tĩnh `c2_net` (`172.28.0.0/16`) thông qua Gateway IP `172.28.0.1` của Docker Desktop. |
-| **Cơ chế truyền video** | Lưu trữ từng frame xuống ổ đĩa cứng (`data/test_images/step_*.png`) và ghi thành file `.mp4` sau khi tắt hệ thống. | Stream trực tiếp không buffer (MJPEG Stream) thông qua cổng HTTP `8000` trực tiếp lên Browser với độ trễ < 100ms. |
-| **Cơ chế gọi API** | Không có cổng kết nối ra ngoài. | Tích hợp sẵn một cổng API chạy dưới dạng background thread trong Python (`api.py` sử dụng Uvicorn ở cổng `8080`). |
+| **Cơ chế truyền video** | Lưu trữ từng frame xuống ổ đĩa cứng (`data/test_images/step_*.png`) và ghi thành file `.mp4` sau khi tắt hệ thống. | Stream trực tiếp luồng camera kép không buffer (MJPEG Stream) thông qua cổng HTTP `8000` trực tiếp lên Browser với độ trễ < 100ms. |
+| **Kiến trúc AI điều khiển** | Không hỗ trợ (Mục tiêu `mission` được gán cứng lúc khởi động). | Sử dụng kiến trúc **LLM Reasoning Agent + Tool Calling** để tự phân tích mục tiêu và đưa ra chỉ thị điều khiển gián tiếp. |
+| **Trạng thái Telemetry** | Log ra terminal. | Cập nhật động 500ms trực tiếp lên giao diện Dashboard (SPEED, STATE, BATTERY) lấy từ `RobotState`. |
 | **Thời gian chạy (Duration)** | Bị giới hạn nghiêm ngặt bởi tham số `max_steps` (mặc định là 30 bước - khoảng 15 giây rồi tự thoát). | Chạy liên tục vô hạn (`--max-steps 999999`) để phục vụ kết nối Web UI lâu dài. |
 | **CORS / Proxy** | Không áp dụng. | Sử dụng **Nginx** làm Reverse Proxy để giải quyết vấn đề Cross-Origin (CORS) giữa cổng React (3000) và API (8080) và sửa lỗi định tuyến của Docker Desktop Windows. |
 
 ---
 
 ## 4. Cách bảo trì và mở rộng luồng
-* **Thêm dữ liệu cảm biến mới lên UI**: Viết thêm một hàm @app.get mới trong `src/backend/api.py`, đọc dữ liệu từ `global_runner.env` và trả về JSON.
-* **Thay thế mô hình VLM thông minh hơn**: Sửa hàm `chat_vlm` trong `api.py` để kết nối trực tiếp với API HuggingFace/OpenAI thay vì các câu lệnh IF/ELSE cứng hiện tại. Dữ liệu đầu vào của VLM chính là ảnh lấy từ `global_runner.env.ros2_bridge.latest_rgb`.
+* **Thêm Tool mới cho Agent**: Viết thêm định nghĩa hàm trong list `self.tools` của [embodied_agent.py](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/src/agent/embodied_agent.py) và cấu hình xử lý hàm đó trong `execute_tool()`.
+* **Thêm dữ liệu cảm biến mới lên UI**: Cập nhật dữ liệu đó vào `shared_robot_state` trong file [ros2_hospital_bridge.py](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/src/env/ros2_hospital_bridge.py). Sau đó sửa hàm `/api/status` trong [api.py](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/src/backend/api.py) để trả về giá trị đó. Dùng React fetch định kỳ trên giao diện.
