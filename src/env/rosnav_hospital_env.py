@@ -26,6 +26,7 @@ class RosnavHospitalEnv(BaseSimEnvironment):
         "cmd_vel": "/smb_arl/cmd/vel",
         "downsampled_points": "/smb_arl/lidar/points_downsampled",
         "planner_path": "/gbplanner_path",
+        "global_camera": "/global_camera/image",
     }
 
     def __init__(self, config_dict):

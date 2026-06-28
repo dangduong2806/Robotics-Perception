@@ -65,10 +65,19 @@ class Ros2HospitalBridge:
             self._on_rgb,
             qos_profile_sensor_data,
         )
+        
+        # Subscribe to Global Overhead Camera
+        self.global_cam_sub = self.node.create_subscription(
+            self.Image,
+            self.topics.get("global_camera", "/global_camera/image"),
+            self._on_global_camera,
+            qos_profile_sensor_data,
+        )
 
         self.node.get_logger().info(
             f"ROS2 hospital bridge live: cmd_vel={self.topics['cmd_vel']}, "
-            f"odom={self.topics['odom']}, lidar={self.topics['lidar_points']}, rgb={self.topics['rgb']}"
+            f"odom={self.topics['odom']}, lidar={self.topics['lidar_points']}, rgb={self.topics['rgb']}, "
+            f"global_camera={self.topics.get('global_camera', '/global_camera/image')}"
         )
         
         # Start background spinning thread to process all incoming messages
@@ -83,8 +92,20 @@ class Ros2HospitalBridge:
             # VLM cần ảnh hệ màu RGB
             cv_image = self.cv_bridge.imgmsg_to_cv2(msg, "rgb8")
             self.latest_rgb = cv_image
+            
+            # Đồng bộ sang RobotState để tách biệt API với Sim Engine
+            from src.core import shared_robot_state
+            shared_robot_state.latest_rgb = cv_image
         except Exception as e:
             self.node.get_logger().error(f"Failed to convert RGB image: {e}")
+
+    def _on_global_camera(self, msg):
+        try:
+            cv_image = self.cv_bridge.imgmsg_to_cv2(msg, "rgb8")
+            from src.core import shared_robot_state
+            shared_robot_state.latest_top = cv_image
+        except Exception as e:
+            self.node.get_logger().error(f"Failed to convert Global Overhead image: {e}")
 
     def observe(self):
         # We don't need manual spin_once since the background thread handles it
@@ -163,6 +184,16 @@ class Ros2HospitalBridge:
             y=float(msg.pose.pose.position.y),
             yaw=float(yaw),
         )
+        
+        # Đồng bộ sang RobotState để FastAPI truy cập
+        from src.core import shared_robot_state
+        shared_robot_state.pose = {
+            "x": float(msg.pose.pose.position.x),
+            "y": float(msg.pose.pose.position.y),
+            "yaw": float(yaw)
+        }
+        # Lấy tốc độ tuyến tính thực tế của Robot từ odom
+        shared_robot_state.speed = float(msg.twist.twist.linear.x)
 
     def _on_point_cloud(self, msg):
         self.latest_point_cloud = msg

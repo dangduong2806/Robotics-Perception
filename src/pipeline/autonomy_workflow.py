@@ -43,6 +43,16 @@ class AutonomyWorkflowRunner:
 
         try:
             while step_count < self.max_steps:
+                # Kiểm tra nhiệm vụ mới từ hàng đợi Mission Queue
+                from src.core import shared_mission_manager, shared_robot_state
+                new_mission = shared_mission_manager.get_next_mission()
+                if new_mission is not None:
+                    print(f"📥 [Mission Queue] Nhận nhiệm vụ mới: {new_mission}")
+                    self.mission = new_mission
+                    # Đồng bộ mục tiêu và trạng thái sang RobotState để API đọc
+                    shared_robot_state.goal = new_mission.get("target")
+                    shared_robot_state.status = new_mission.get("mode", "EXPLORE").upper()
+
                 print(f"\n--- Workflow step {step_count + 1} ---")
 
                 if observation.rgb is None and status.backend != "ai2thor":
@@ -56,11 +66,14 @@ class AutonomyWorkflowRunner:
                 print(
                     "👁️ Perception: "
                     f"{len(perception_output.detections)} detections, "
-                    f"blocked_ahead={perception_output.obstacle_map.get('blocked_ahead')}"
+                    f"obstacle_map={perception_output.obstacle_map}"
                 )
 
                 plan = self.planner.plan(observation, perception_output, self.mission)
                 print(f"🧭 Planning: mode={plan.mode}, reason={plan.reason}")
+                
+                # Cập nhật trạng thái lập kế hoạch vào RobotState
+                shared_robot_state.status = plan.mode.upper()
 
                 command = self.controller.compute(plan, observation, perception_output)
                 print(
@@ -75,6 +88,7 @@ class AutonomyWorkflowRunner:
 
                 if plan.done or command.discrete_action == "Pass":
                     print("🛑 Mission done.")
+                    shared_robot_state.status = "STOP"
                     break
 
                 result = self.env.execute(command)
@@ -90,6 +104,9 @@ class AutonomyWorkflowRunner:
             if video_writer is not None:
                 video_writer.release()
                 print("🎥 Đã lưu video simulator thành công!")
+            # Khi kết thúc, đưa robot về trạng thái STOP
+            from src.core import shared_robot_state
+            shared_robot_state.status = "STOP"
 
         print(f"🎉 Hoàn thành workflow sau {step_count} bước!")
 

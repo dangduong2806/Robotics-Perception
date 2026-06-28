@@ -29,7 +29,7 @@ docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml up -d
 ```bash
 export DOMAIN_ID=0
 export DISPLAY=:0
-docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec ros2_launch_ugv_sim bash -c "source /opt/ros/humble/setup.bash && source /workspace/install/setup.bash && pip install 'numpy<2' fastapi uvicorn requests opencv-python pydantic huggingface_hub && cd /workspace/src/C2-App-139 && python3 main.py --env-config configs/hospital_rosnav_live.yaml --mission-mode explore --detector none --max-steps 999999"
+docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec ros2_launch_ugv_sim bash -c "source /opt/ros/humble/setup.bash && source /workspace/install/setup.bash && pip install 'numpy<2' opencv-python && python3 /workspace/src/C2-App-139/unified_autonomy_stack/workspaces/ws_sim/extract_cameras.py"
 ```
 
 **Lưu ý:**

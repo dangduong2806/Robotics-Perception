@@ -7,6 +7,11 @@ function App() {
   ])
   const [inputText, setInputText] = useState('')
   const [loading, setLoading] = useState(false)
+  const [robotStatus, setRobotStatus] = useState({
+    speed: 0.0,
+    battery: 89,
+    status: 'EXPLORE'
+  })
   const messagesEndRef = useRef(null)
 
   // Auto scroll chat
@@ -16,6 +21,30 @@ function App() {
   useEffect(() => {
     scrollToBottom()
   }, [messages])
+
+  // Lấy trạng thái robot định kỳ từ Backend
+  useEffect(() => {
+    const fetchStatus = async () => {
+      try {
+        const response = await fetch('http://localhost:8000/api/status')
+        if (response.ok) {
+          const data = await response.json()
+          setRobotStatus({
+            speed: data.speed,
+            battery: data.battery,
+            status: data.status
+          })
+        }
+      } catch (err) {
+        console.error('Lỗi khi lấy trạng thái robot:', err)
+      }
+    }
+    
+    // Gọi ngay lập tức và thiết lập vòng lặp 500ms
+    fetchStatus()
+    const interval = setInterval(fetchStatus, 500)
+    return () => clearInterval(interval)
+  }, [])
 
   const handleSend = async () => {
     if (!inputText.trim() || loading) return
@@ -92,17 +121,17 @@ function App() {
         <div className="bottom-center glass-panel">
           <div className="dash-column">
             <span className="dash-label">SPEED</span>
-            <span className="dash-value">1.5 <span className="dash-unit">m/s</span></span>
+            <span className="dash-value">{Number(robotStatus.speed).toFixed(2)} <span className="dash-unit">m/s</span></span>
           </div>
           <div className="dash-divider"></div>
           <div className="dash-column">
             <span className="dash-label">BATTERY</span>
-            <span className="dash-value" style={{color: '#4CAF50'}}>89 <span className="dash-unit">%</span></span>
+            <span className="dash-value" style={{color: '#4CAF50'}}>{robotStatus.battery} <span className="dash-unit">%</span></span>
           </div>
           <div className="dash-divider"></div>
           <div className="dash-column">
             <span className="dash-label">STATE</span>
-            <span className="dash-value" style={{color: '#4C84FF'}}>EXPLORE</span>
+            <span className="dash-value" style={{color: robotStatus.status === 'STOP' ? '#ff4d4d' : '#4C84FF'}}>{robotStatus.status}</span>
           </div>
         </div>
 
