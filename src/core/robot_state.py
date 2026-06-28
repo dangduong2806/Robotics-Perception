@@ -18,6 +18,17 @@ class RobotState:
         self._speed: float = 0.0
         self._max_linear_speed: float = 1.5
         self._max_angular_speed: float = 1.0
+        self._spawned: bool = False
+
+    @property
+    def spawned(self) -> bool:
+        with self._lock:
+            return self._spawned
+
+    @spawned.setter
+    def spawned(self, value: bool):
+        with self._lock:
+            self._spawned = value
 
     @property
     def latest_rgb(self) -> Optional[np.ndarray]:
@@ -109,5 +120,90 @@ class RobotState:
         with self._lock:
             self._max_angular_speed = value
 
-# Shared singleton instance
-shared_robot_state = RobotState()
+thread_context = threading.local()
+_robot_states_registry = {}
+
+def get_active_robot_state() -> RobotState:
+    ns = getattr(thread_context, "robot_namespace", None)
+    if ns is None:
+        ns = "smb_arl_1"
+    if ns not in _robot_states_registry:
+        _robot_states_registry[ns] = RobotState()
+    return _robot_states_registry[ns]
+
+def set_thread_robot_namespace(ns: str):
+    thread_context.robot_namespace = ns
+
+class RobotStateProxy:
+    @property
+    def latest_rgb(self):
+        return get_active_robot_state().latest_rgb
+    @latest_rgb.setter
+    def latest_rgb(self, value):
+        get_active_robot_state().latest_rgb = value
+
+    @property
+    def latest_top(self):
+        return get_active_robot_state().latest_top
+    @latest_top.setter
+    def latest_top(self, value):
+        get_active_robot_state().latest_top = value
+
+    @property
+    def pose(self):
+        return get_active_robot_state().pose
+    @pose.setter
+    def pose(self, value):
+        get_active_robot_state().pose = value
+
+    @property
+    def goal(self):
+        return get_active_robot_state().goal
+    @goal.setter
+    def goal(self, value):
+        get_active_robot_state().goal = value
+
+    @property
+    def status(self):
+        return get_active_robot_state().status
+    @status.setter
+    def status(self, value):
+        get_active_robot_state().status = value
+
+    @property
+    def battery(self):
+        return get_active_robot_state().battery
+    @battery.setter
+    def battery(self, value):
+        get_active_robot_state().battery = value
+
+    @property
+    def speed(self):
+        return get_active_robot_state().speed
+    @speed.setter
+    def speed(self, value):
+        get_active_robot_state().speed = value
+
+    @property
+    def max_linear_speed(self):
+        return get_active_robot_state().max_linear_speed
+    @max_linear_speed.setter
+    def max_linear_speed(self, value):
+        get_active_robot_state().max_linear_speed = value
+
+    @property
+    def max_angular_speed(self):
+        return get_active_robot_state().max_angular_speed
+    @max_angular_speed.setter
+    def max_angular_speed(self, value):
+        get_active_robot_state().max_angular_speed = value
+
+    @property
+    def spawned(self):
+        return get_active_robot_state().spawned
+    @spawned.setter
+    def spawned(self, value):
+        get_active_robot_state().spawned = value
+
+# Shared singleton proxy instance
+shared_robot_state = RobotStateProxy()

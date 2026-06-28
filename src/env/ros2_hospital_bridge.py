@@ -80,12 +80,28 @@ class Ros2HospitalBridge:
             f"global_camera={self.topics.get('global_camera', '/global_camera/image')}"
         )
         
+        # Get robot namespace from topics
+        self.robot_namespace = "smb_arl_1"
+        for val in self.topics.values():
+            if "smb_arl_" in val:
+                parts = val.split("/")
+                for p in parts:
+                    if p.startswith("smb_arl_"):
+                        self.robot_namespace = p
+                        break
+                break
+
         # Start background spinning thread to process all incoming messages
         import threading
         self.executor = self.rclpy.executors.SingleThreadedExecutor()
         self.executor.add_node(self.node)
-        self.spin_thread = threading.Thread(target=self.executor.spin, daemon=True)
+        self.spin_thread = threading.Thread(target=self._spin, daemon=True)
         self.spin_thread.start()
+
+    def _spin(self):
+        from src.core.robot_state import set_thread_robot_namespace
+        set_thread_robot_namespace(self.robot_namespace)
+        self.executor.spin()
 
     def _on_rgb(self, msg):
         try:
@@ -196,4 +212,41 @@ class Ros2HospitalBridge:
         shared_robot_state.speed = float(msg.twist.twist.linear.x)
 
     def _on_point_cloud(self, msg):
-        self.latest_point_cloud = msg
+        try:
+            import numpy as np
+            import struct
+            
+            offset_x = offset_y = offset_z = None
+            for f in msg.fields:
+                if f.name == 'x':
+                    offset_x = f.offset
+                elif f.name == 'y':
+                    offset_y = f.offset
+                elif f.name == 'z':
+                    offset_z = f.offset
+                    
+            if offset_x is not None and offset_y is not None and offset_z is not None:
+                data = msg.data
+                point_step = msg.point_step
+                
+                if offset_x == 0 and offset_y == 4 and offset_z == 8:
+                    arr = np.frombuffer(data, dtype=np.uint8).reshape(-1, point_step)
+                    xyz = arr[:, :12].copy().view(dtype=np.float32).reshape(-1, 3)
+                    valid = np.isfinite(xyz).all(axis=1)
+                    self.latest_point_cloud = xyz[valid]
+                else:
+                    num_points = len(data) // point_step
+                    points = []
+                    for i in range(num_points):
+                        offset = i * point_step
+                        x = struct.unpack_from('<f', data, offset + offset_x)[0]
+                        y = struct.unpack_from('<f', data, offset + offset_y)[0]
+                        z = struct.unpack_from('<f', data, offset + offset_z)[0]
+                        if np.isfinite(x) and np.isfinite(y) and np.isfinite(z):
+                            points.append([x, y, z])
+                    self.latest_point_cloud = np.array(points, dtype=np.float32)
+            else:
+                self.latest_point_cloud = msg
+        except Exception as e:
+            # Silent fallback if numpy/struct fails or input format differs
+            self.latest_point_cloud = msg

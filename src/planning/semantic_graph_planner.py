@@ -13,6 +13,17 @@ class SemanticGraphPlanner:
         self.safety_radius_m = float(safety_radius_m)
 
     def plan(self, observation, perception, mission):
+        mode = mission.get("mode", "explore")
+        if mode in ["stop", "idle"]:
+            return Plan(
+                waypoints=[],
+                target_waypoint=None,
+                semantic_costs=self._semantic_costs(perception),
+                mode=mode,
+                done=False,
+                reason="waiting_for_instruction",
+            )
+
         target = mission.get("target")
         if target:
             for detection in perception.detections:

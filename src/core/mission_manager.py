@@ -29,5 +29,30 @@ class MissionManager:
     def current_mission(self, value: Optional[Dict[str, Any]]):
         self._current_mission = value
 
-# Shared singleton instance
-shared_mission_manager = MissionManager()
+_mission_managers_registry = {}
+
+def get_active_mission_manager() -> MissionManager:
+    from src.core.robot_state import thread_context
+    ns = getattr(thread_context, "robot_namespace", None)
+    if ns is None:
+        ns = "smb_arl_1"
+    if ns not in _mission_managers_registry:
+        _mission_managers_registry[ns] = MissionManager()
+    return _mission_managers_registry[ns]
+
+class MissionManagerProxy:
+    def push_mission(self, mission: Dict[str, Any]):
+        get_active_mission_manager().push_mission(mission)
+
+    def get_next_mission(self) -> Optional[Dict[str, Any]]:
+        return get_active_mission_manager().get_next_mission()
+
+    @property
+    def current_mission(self) -> Optional[Dict[str, Any]]:
+        return get_active_mission_manager().current_mission
+    @current_mission.setter
+    def current_mission(self, value: Optional[Dict[str, Any]]):
+        get_active_mission_manager().current_mission = value
+
+# Shared proxy instance
+shared_mission_manager = MissionManagerProxy()

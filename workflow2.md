@@ -37,9 +37,12 @@ graph TD
     subgraph API_Gateway ["API GATEWAY & EMBODIED AGENT"]
         API[FastAPI Web Server :8080]
         Agent[EmbodiedAgent - LLM Mind]
+        DB[(SQLite DB: users.db)]
         
         API -- "1. Gửi tin nhắn Chat" --> Agent
         API -- "2. Đọc ảnh camera & odom" --> State
+        API -- "Xác thực tài khoản" --> DB
+        API -- "Subprocess: ros2 run ros_gz_sim create" --> GZ
         
         %% Trực quan hóa Tool Calling
         Agent -- "Tool: get_robot_telemetry / set_robot_speed" --> State
@@ -60,6 +63,7 @@ graph TD
         Browser -- "1. Lấy Stream Camera: /stream/front & /stream/top" --> Proxy
         Browser -- "2. Gửi lệnh VLM Chat: /api/chat" --> Proxy
         Browser -- "3. Pull Telemetry động: /api/status (500ms)" --> Proxy
+        Browser -- "4. Xác thực & Kích hoạt: /api/auth & /api/robot/spawn" --> Proxy
     end
 ```
 
@@ -117,3 +121,28 @@ graph TD
 ## 4. Cách bảo trì và mở rộng luồng
 * **Thêm Tool mới cho Agent**: Viết thêm định nghĩa hàm trong list `self.tools` của [embodied_agent.py](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/src/agent/embodied_agent.py) và cấu hình xử lý hàm đó trong `execute_tool()`.
 * **Thêm dữ liệu cảm biến mới lên UI**: Cập nhật dữ liệu đó vào `shared_robot_state` trong file [ros2_hospital_bridge.py](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/src/env/ros2_hospital_bridge.py). Sau đó sửa hàm `/api/status` trong [api.py](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/src/backend/api.py) để trả về giá trị đó. Dùng React fetch định kỳ trên giao diện.
+
+---
+
+## 5. Giải trình kỹ thuật chuyên sâu (Technical Q&A)
+
+### Câu hỏi 1: Tại sao module Perception/VLM không xác định được khoảng cách vật lý (distance_m = None)?
+*   **Nguyên nhân gốc rễ**: Robot UGV `smb_arl` trong mô phỏng Gazebo chỉ được trang bị một **RGB Camera thường** (sensor phẳng) và **3D LiDAR** (quét đám mây điểm Point Cloud). Xe **không có cảm biến Depth Camera** (Camera chiều sâu vật lý).
+*   **Hậu quả**: Topic ảnh chiều sâu không tồn tại, khiến `Ros2HospitalBridge` gán cứng `depth = None` trong đối tượng `Observation`. Khi module `GeometricSemanticPerception` chạy hàm `_median_depth()`, nó không tìm thấy ma trận depth nên trả về `None`.
+*   **Hướng khắc phục**: 
+    1.  *Heuristic (Đã làm)*: Ước lượng khoảng cách dựa trên kích thước tỷ lệ của Bounding Box trên khung hình (ảnh rộng 1280px, nếu hộp nhận diện rộng > 600px coi như robot đã đến sát mục tiêu).
+    2.  *Sensor Fusion (Mở rộng)*: Chiếu các điểm 3D Point Cloud từ LiDAR lên hệ tọa độ 2D của camera và lấy trung vị khoảng cách của các điểm rơi vào bên trong Bounding Box của VLM.
+
+### Câu hỏi 2: Thiết kế Đăng nhập & Kích hoạt Robot động (Auth & Dynamic Spawning - Phương án A)
+*   **Giải pháp vận hành**:
+    *   **Xác thực (SQLite + Session)**: Tích hợp cơ sở dữ liệu SQLite (`data/users.db`) để lưu trữ thông tin người dùng và mã hóa mật khẩu bằng SHA-256. Hệ thống cấp một Token phiên để người dùng gửi kèm trong header `Authorization` khi gọi các API tương tác và chat.
+    *   **Kích hoạt Robot động**: Khi simulator khởi chạy, bản đồ bệnh viện ở trạng thái trống hoàn toàn (chưa có robot). Khi Operator đã đăng nhập và nhấn nút "Kích hoạt Robot & Bắt đầu vận hành":
+        1. API Gateway gọi lệnh shell `ros2 run ros_gz_sim create ...` để sinh robot UGV tại sảnh bệnh viện.
+        2. Gateway kích hoạt luồng Autopilot chạy ngầm (`runner.run()`) dưới dạng Background Thread.
+        3. Dashboard Web UI tự động mở khóa các tính năng Live Stream Camera và Chatbot VLM.
+    *   **Giới hạn**: Khóa tối đa 1 robot spawn để bảo vệ tài nguyên phần cứng máy chủ.
+
+### Câu hỏi 3: Luồng hoạt động đứng yên khi khởi động (Idle-wait Autonomy Loop)
+*   Mặc định hệ thống khởi chạy với tham số `--mission-mode stop`.
+*   Khi chạy, robot giữ nguyên trạng thái tĩnh. Khi hoàn thành bất kỳ nhiệm vụ nào (ví dụ: robot đã tìm thấy giường bệnh và dừng lại), `AutonomyWorkflowRunner` thay vì ngắt vòng lặp (`break`) và tắt chương trình, nó sẽ tự động chuyển cấu hình nhiệm vụ hiện tại thành `{"mode": "stop", "target": None}`.
+*   Điều này giúp tiến trình Autopilot duy trì hoạt động tuần hoàn mãi mãi, liên tục phát Twist vận tốc bằng 0 về `/smb_arl/cmd/vel` và kiểm tra hàng đợi `shared_mission_manager` để phản hồi lập tức khi có lệnh mới từ Web Chat.

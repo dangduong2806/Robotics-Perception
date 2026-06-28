@@ -34,7 +34,7 @@ class GeometricSemanticPerception:
         if self.detector is not None and observation.rgb is not None:
             box, confidence = self.detector.detect(observation.rgb, target_name)
             if box is not None:
-                distance = self._median_depth(observation.depth, box)
+                distance = self._median_depth(observation, box)
                 detections.append(
                     Detection(
                         class_name=target_name or "target",
@@ -69,20 +69,54 @@ class GeometricSemanticPerception:
             },
         )
 
-    def _median_depth(self, depth_frame, box):
-        if depth_frame is None:
-            return None
-        h, w = depth_frame.shape[:2]
-        x1, y1, x2, y2 = [int(v) for v in box]
-        x1, x2 = max(0, x1), min(w, x2)
-        y1, y2 = max(0, y1), min(h, y2)
-        if x2 <= x1 or y2 <= y1:
-            return None
-        region = depth_frame[y1:y2, x1:x2]
-        valid = region[np.isfinite(region) & (region > 0)]
-        if len(valid) == 0:
-            return None
-        return float(np.median(valid))
+    def _median_depth(self, observation, box):
+        # 1. Try depth frame first if available
+        if observation.depth is not None:
+            h, w = observation.depth.shape[:2]
+            x1, y1, x2, y2 = [int(v) for v in box]
+            x1, x2 = max(0, x1), min(w, x2)
+            y1, y2 = max(0, y1), min(h, y2)
+            if x2 > x1 and y2 > y1:
+                region = observation.depth[y1:y2, x1:x2]
+                valid = region[np.isfinite(region) & (region > 0)]
+                if len(valid) > 0:
+                    return float(np.median(valid))
+
+        # 2. Fall back to Point Cloud Sensor Fusion (LiDAR)
+        if observation.point_cloud is not None and isinstance(observation.point_cloud, np.ndarray):
+            pts = observation.point_cloud
+            W, H = 1280, 720
+            hfov = 1.047
+            vfov = 0.785
+            
+            x1, y1, x2, y2 = box
+            theta_min = (0.5 - x2 / W) * hfov
+            theta_max = (0.5 - x1 / W) * hfov
+            phi_min = (0.5 - y2 / H) * vfov
+            phi_max = (0.5 - y1 / H) * vfov
+            
+            forward_mask = pts[:, 0] > 0.1
+            pts_f = pts[forward_mask]
+            if len(pts_f) > 0:
+                thetas = np.arctan2(pts_f[:, 1], pts_f[:, 0])
+                phis = np.arctan2(pts_f[:, 2], pts_f[:, 0])
+                
+                in_box_mask = (thetas >= theta_min) & (thetas <= theta_max) & (phis >= phi_min) & (phis <= phi_max)
+                pts_in_box = pts_f[in_box_mask]
+                
+                if len(pts_in_box) > 0:
+                    dists = np.linalg.norm(pts_in_box, axis=1)
+                    return float(np.median(dists))
+
+        # 3. Size-based heuristic fallback
+        W = 1280
+        x1, y1, x2, y2 = box
+        box_w = x2 - x1
+        if box_w > 0:
+            est_dist = 2.0 * (W / (box_w * 2.0))
+            return float(est_dist)
+            
+        return None
 
     def _approximate_position(self, box, distance):
         if distance is None:

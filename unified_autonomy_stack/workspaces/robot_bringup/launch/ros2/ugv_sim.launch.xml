@@ -33,40 +33,66 @@
     </include>
 
     <!-- spawn robot -->
-    <node pkg="ros_gz_sim" exec="create" name="spawn_model" launch-prefix="bash -c 'sleep 100; $0 $@'" args="
+    <!-- <node pkg="ros_gz_sim" exec="create" name="spawn_model" launch-prefix="bash -c 'sleep 100; $0 $@'" args="
         -world map
         -name $(var robot_name)
         -file robots/$(var robot_type)/model.sdf
         -x $(var x) -y $(var y) -z $(var z)
         -R $(var R) -P $(var P) -Y $(var Y)
-    "/>
+    "/> -->
 
-    <!-- point cloud to range image convertor -->
-    <!-- <node pkg="rmf_gz" exec="pc_to_range.py" name="pc_to_range" args="0 0 0 0 0 0 1 /map /$(var robot_name)/odom" output="screen">
-         <remap from="~/img_out" to="/rmf/lidar/range" />
-         <remap from="~/pc_in" to="/rmf/lidar/points" />
-    </node> -->
-
-    <node pkg="robot_bringup" exec="pc_sparsify.py" name="pc_sparsify" output="screen">
-        <param name="input_topic" value="/$(var robot_name)/lidar/points"/>
-        <param name="output_topic" value="/$(var robot_name)/lidar/points_downsampled"/>
+    <!-- Robot 1 (smb_arl_1) Nodes -->
+    <node pkg="robot_bringup" exec="pc_sparsify.py" name="pc_sparsify_1" output="screen">
+        <param name="input_topic" value="/smb_arl_1/lidar/points"/>
+        <param name="output_topic" value="/smb_arl_1/lidar/points_downsampled"/>
     </node>
-
-    <node pkg="ugv_gz" exec="path_tracker.py" name="path_tracker" output="screen">
-        <remap from="path" to="/gbplanner_path"/>
-        <remap from="cmd_vel" to="/$(var robot_name)/cmd/vel"/>
-        <remap from="odometry" to="/$(var robot_name)/odom"/>
+    <node pkg="ugv_gz" exec="path_tracker.py" name="path_tracker_1" output="screen">
+        <remap from="path" to="/smb_arl_1/gbplanner_path"/>
+        <remap from="cmd_vel" to="/smb_arl_1/cmd/vel"/>
+        <remap from="odometry" to="/smb_arl_1/odom"/>
     </node>
-
-    <!-- topics -->
     <include file="$(find-pkg-share robot_bringup)/launch/ros2/ugv_topics.launch.xml">
         <arg name="world" value="$(var world)"/>
-        <arg name="robot_name" value="$(var robot_name)"/>
-        <arg name="robot_type" value="$(var robot_type)"/>
+        <arg name="robot_name" value="smb_arl_1"/>
+        <arg name="robot_type" value="smb_arl"/>
     </include>
+    <node pkg="tf2_ros" exec="static_transform_publisher" name="tf_map_odom_1" args="0 0 0 0 0 0 1 /map /smb_arl_1/odom"/>
+    <node pkg="tf2_ros" exec="static_transform_publisher" name="tf_depth_cam_optical_1" args="0 0 0 0.5 -0.5 0.5 -0.5 rmf/base_link/depth_cam rmf/base_link/depth_cam/optical"/>
 
-    <!-- tf -->
-    <node pkg="tf2_ros" exec="static_transform_publisher" name="tf_map_odom" args="0 0 0 0 0 0 1 /map /$(var robot_name)/odom"/>
-    <node pkg="tf2_ros" exec="static_transform_publisher" name="tf_depth_cam_optical" args="0 0 0 0.5 -0.5 0.5 -0.5 rmf/base_link/depth_cam rmf/base_link/depth_cam/optical"/>
+    <!-- Robot 2 (smb_arl_2) Nodes -->
+    <node pkg="robot_bringup" exec="pc_sparsify.py" name="pc_sparsify_2" output="screen">
+        <param name="input_topic" value="/smb_arl_2/lidar/points"/>
+        <param name="output_topic" value="/smb_arl_2/lidar/points_downsampled"/>
+    </node>
+    <node pkg="ugv_gz" exec="path_tracker.py" name="path_tracker_2" output="screen">
+        <remap from="path" to="/smb_arl_2/gbplanner_path"/>
+        <remap from="cmd_vel" to="/smb_arl_2/cmd/vel"/>
+        <remap from="odometry" to="/smb_arl_2/odom"/>
+    </node>
+    <include file="$(find-pkg-share robot_bringup)/launch/ros2/ugv_topics.launch.xml">
+        <arg name="world" value="$(var world)"/>
+        <arg name="robot_name" value="smb_arl_2"/>
+        <arg name="robot_type" value="smb_arl"/>
+    </include>
+    <node pkg="tf2_ros" exec="static_transform_publisher" name="tf_map_odom_2" args="0 0 0 0 0 0 1 /map /smb_arl_2/odom"/>
+    <node pkg="tf2_ros" exec="static_transform_publisher" name="tf_depth_cam_optical_2" args="0 0 0 0.5 -0.5 0.5 -0.5 rmf/base_link/depth_cam rmf/base_link/depth_cam/optical"/>
+
+    <!-- Robot 3 (smb_arl_3) Nodes -->
+    <node pkg="robot_bringup" exec="pc_sparsify.py" name="pc_sparsify_3" output="screen">
+        <param name="input_topic" value="/smb_arl_3/lidar/points"/>
+        <param name="output_topic" value="/smb_arl_3/lidar/points_downsampled"/>
+    </node>
+    <node pkg="ugv_gz" exec="path_tracker.py" name="path_tracker_3" output="screen">
+        <remap from="path" to="/smb_arl_3/gbplanner_path"/>
+        <remap from="cmd_vel" to="/smb_arl_3/cmd/vel"/>
+        <remap from="odometry" to="/smb_arl_3/odom"/>
+    </node>
+    <include file="$(find-pkg-share robot_bringup)/launch/ros2/ugv_topics.launch.xml">
+        <arg name="world" value="$(var world)"/>
+        <arg name="robot_name" value="smb_arl_3"/>
+        <arg name="robot_type" value="smb_arl"/>
+    </include>
+    <node pkg="tf2_ros" exec="static_transform_publisher" name="tf_map_odom_3" args="0 0 0 0 0 0 1 /map /smb_arl_3/odom"/>
+    <node pkg="tf2_ros" exec="static_transform_publisher" name="tf_depth_cam_optical_3" args="0 0 0 0.5 -0.5 0.5 -0.5 rmf/base_link/depth_cam rmf/base_link/depth_cam/optical"/>
 
 </launch>

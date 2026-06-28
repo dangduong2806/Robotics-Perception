@@ -87,9 +87,12 @@ class AutonomyWorkflowRunner:
                 video_writer = video_writer_ref[0]
 
                 if plan.done or command.discrete_action == "Pass":
-                    print("🛑 Mission done.")
+                    print("🛑 Mission done. Transitioning to STOP/IDLE state.")
+                    self.mission = {"mode": "stop", "target": None}
+                    shared_robot_state.goal = None
                     shared_robot_state.status = "STOP"
-                    break
+                    plan = self.planner.plan(observation, perception_output, self.mission)
+                    command = self.controller.compute(plan, observation, perception_output)
 
                 result = self.env.execute(command)
                 last_success = result.success

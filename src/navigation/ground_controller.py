@@ -14,6 +14,9 @@ class GroundPathController:
         linear_speed = shared_robot_state.max_linear_speed
         angular_speed = shared_robot_state.max_angular_speed
 
+        if plan.mode in ["stop", "idle"]:
+            return ControlCommand(linear_x=0.0, angular_z=0.0, discrete_action="Stop", topic=self.cmd_topic)
+
         if plan.done:
             return ControlCommand(discrete_action="Pass", topic=self.cmd_topic)
 

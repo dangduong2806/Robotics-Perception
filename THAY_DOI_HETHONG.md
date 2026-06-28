@@ -39,6 +39,23 @@ Tài liệu này ghi nhận toàn bộ cấu trúc tái thiết kế (Refactorin
         6.  `set_robot_speed(linear_speed, angular_speed)`: Tùy chỉnh vận tốc tịnh tiến (linear) và vận tốc quay (angular) tối đa của robot.
     *   FastAPI nay đóng vai trò là Gateway thuần túy: chỉ nhận tin nhắn chat từ client, đẩy qua cho `shared_embodied_agent.chat()`, và trả kết quả về giao diện.
 
+### Thay đổi 4: Tích hợp Đám mây điểm LiDAR (Point Cloud Sensor Fusion)
+*   **Giải pháp**:
+    *   **[MODIFY] [ros2_hospital_bridge.py](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/src/env/ros2_hospital_bridge.py)**: Viết bộ giải mã nhị phân tốc độ cao bằng Python (`numpy.frombuffer` + `struct`) tự trích xuất dữ liệu tọa độ 3D $(X, Y, Z)$ từ tin nhắn ROS2 `sensor_msgs.msg.PointCloud2` mà không cần phụ thuộc vào thư viện ROS bên ngoài.
+    *   **[MODIFY] [semantic_perception.py](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/src/perception/semantic_perception.py)**: Thiết lập thuật toán **Sensor Fusion hình học**:
+        1. Ánh xạ các điểm 3D $(X, Y, Z)$ của LiDAR lên tọa độ ảnh bằng góc FOV camera (ngang $60^\circ$, dọc $45^\circ$).
+        2. Lọc các điểm 3D nằm trong vùng Bounding Box của camera.
+        3. Tính toán khoảng cách thực tế `distance_m` đến vật thể bằng trung vị (median) khoảng cách Euclid của các điểm LiDAR lọc được. Khắc phục hoàn toàn vấn đề `distance_m = None`.
+
+### Thay đổi 5: Kích hoạt Robot Động & Xác thực Người dùng (Phương án A - Giới hạn 3 Robot)
+*   **Giải pháp**:
+    *   **[NEW] [auth.py](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/src/backend/auth.py)**: Sử dụng SQLite (`data/users.db`) để lưu trữ tài khoản người dùng và băm mật khẩu SHA-256; triển khai ký HMAC-SHA256 Token phiên độc lập để bảo mật.
+    *   **[MODIFY] [robot_state.py](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/src/core/robot_state.py) & [mission_manager.py](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/src/core/mission_manager.py)**: Thiết kế mẫu proxy đa luồng (RobotStateProxy & MissionManagerProxy) tự động định tuyến các thao tác đọc ghi dữ liệu telemetry và hàng đợi nhiệm vụ dựa vào namespace luồng hiện tại (`thread_context.robot_namespace`), hỗ trợ song song 3 robot không bị lẫn lộn.
+    *   **[MODIFY] [api.py](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/src/backend/api.py)**: Thêm các endpoint `/api/auth/register`, `/api/auth/login`, `/api/robot/spawn` (hỗ trợ phân bố robot `smb_arl_1`, `smb_arl_2`, `smb_arl_3` với tọa độ lệch nhau cho tối đa 3 tài khoản). Các luồng video stream `/stream/front?token=<token>` tự động phân giải camera của đúng robot mà user đó sở hữu.
+    *   **[MODIFY] [main.py](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/main.py)**: Khởi chạy API server FastAPI làm luồng chính. Khi nhận lệnh spawn của user nào, backend nạp mô hình UGV tương ứng vào mô phỏng và kích hoạt luồng Autopilot ngầm với thread-context của robot đó.
+    *   **[MODIFY] [ugv_sim.launch.xml](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/unified_autonomy_stack/workspaces/robot_bringup/launch/ros2/ugv_sim.launch.xml)**: Khai báo sẵn các node ROS 2 (sparsifier, tracker, TF, topics bridge) cho cả 3 robot `smb_arl_1`, `smb_arl_2`, `smb_arl_3`, nhưng tắt tự động spawn để đợi kích hoạt động từ Web.
+    *   **[MODIFY] [App.jsx](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/src/frontend/src/App.jsx)**: Cập nhật giao diện Login và Spawn, tự động đính kèm token phiên vào các thẻ camera image stream.
+
 ---
 
 ## 2. Bản đồ tương tác thành phần mới
@@ -78,26 +95,31 @@ export C2_GZ_WORLD=hospital
 export DISPLAY=:0
 docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml --profile launch up --force-recreate ros2_launch_ugv_sim backend_proxy frontend_ui cloudflared
 ```
-*(Đợi khoảng 1-2 phút cho đến khi Gazebo spawn robot thành công và các dịch vụ mạng được thiết lập hoàn tất).*
+*(Đợi khoảng 1-2 phút cho đến khi Gazebo load xong bản đồ trống, lúc này chưa có robot nào trong thế giới).*
 
-### Bước 2: Chạy Core AI Autopilot (Chương trình điều khiển chính)
-Mở **Terminal 2** và khởi động file chạy chính `main.py` bên trong container:
+### Bước 2: Chạy Web Server (Đăng nhập & API Gateway)
+Mở **Terminal 2** và khởi động máy chủ FastAPI:
 ```bash
 # Di chuyển vào thư mục stack
 cd unified_autonomy_stack
 
-# Chạy main.py trong container với cờ max-steps lớn để duy trì kết nối
+# Chạy main.py làm API server
 export DOMAIN_ID=0
 export DISPLAY=:0
-docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec ros2_launch_ugv_sim bash -c "source /opt/ros/humble/setup.bash && source /workspace/install/setup.bash && pip install 'numpy<2' fastapi uvicorn requests opencv-python pydantic huggingface_hub openai && cd /workspace/src/C2-App-139 && python3 main.py --env-config configs/hospital_rosnav_live.yaml --mission-mode explore --detector none --max-steps 999999"
+docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec ros2_launch_ugv_sim bash -c "source /opt/ros/humble/setup.bash && source /workspace/install/setup.bash && pip install 'numpy<2' fastapi uvicorn requests opencv-python pydantic huggingface_hub openai && cd /workspace/src/C2-App-139 && python3 main.py --env-config configs/hospital_rosnav_live.yaml --mission-mode stop --detector none --max-steps 999999"
 ```
-*(Màn hình terminal sẽ in log thông báo: `🚀 [Microservices] Bật Web Dashboard API tại cổng 8080 (Background Thread)` và bắt đầu chu kỳ khám phá của robot).*
+*(Màn hình terminal sẽ in log thông báo: `🚀 [Web Server] Bắt đầu khởi chạy Web Dashboard & API Gateway tại cổng 8080...` và chặn để lắng nghe kết nối).*
 
-### Bước 3: Kiểm thử các chức năng trên Giao diện Web
+### Bước 3: Kiểm thử Đăng nhập & Kích hoạt Robot trên Web UI
 Truy cập vào trình duyệt tại địa chỉ: **`http://localhost:3000`** (nếu chạy local) hoặc **`https://c2-app-139.vlmCanxiHospital.com`** (nếu chạy bản đã deploy online).
 
-1.  **Kiểm tra Telemetry**: Các chỉ số **SPEED** (Vận tốc), **BATTERY** (Pin), và **STATE** (Trạng thái) sẽ thay đổi động mỗi 500ms theo đúng di chuyển của robot trong Gazebo.
-2.  **Kiểm tra Camera góc nhìn từ trên cao**: Khung ảnh góc trái dưới (Minimap) sẽ hiển thị camera góc nhìn từ trên trần bệnh viện xuống, bám sát hành trình robot.
+1.  **Đăng ký & Đăng nhập**: Chuyển sang tab Đăng ký để tạo tài khoản mới, sau đó đăng nhập.
+2.  **Kích hoạt Robot (Spawn)**:
+    *   Sau khi đăng nhập thành công, ấn nút **"Kích hoạt Robot & Bắt đầu vận hành"**.
+    *   Backend sẽ gọi shell `ros2 run ros_gz_sim create ...` để spawn robot vào Gazebo, đồng thời khởi tạo Autopilot ngầm.
+    *   Trình duyệt tự động chuyển sang giao diện Console chính, nạp Camera và hiển thị chỉ số Telemetry động.
+3.  **Kiểm tra Telemetry**: Các chỉ số **SPEED** (Vận tốc), **BATTERY** (Pin), và **STATE** (Trạng thái) sẽ thay đổi động mỗi 500ms.
+4.  **Kiểm tra Camera góc nhìn từ trên cao**: Khung ảnh góc trái dưới (Minimap) sẽ hiển thị camera từ trên trần bệnh viện nhìn xuống, bám theo robot.
 3.  **Kiểm thử Tool Calling (Di chuyển, Dừng & Tốc độ)**:
     *   Gõ vào ô chat: *"Hãy dừng robot lại ngay lập tức"* ➔ Lập tức robot dừng bánh, chỉ số STATE trên màn hình chuyển sang màu đỏ **STOP**.
     *   Gõ vào ô chat: *"Robot đi tìm cửa phòng bệnh đi"* ➔ Agent sẽ nhận diện ý định và tự động gọi Tool `navigate_to_room` để đẩy nhiệm vụ mới vào queue, robot sẽ tiếp tục đi tìm cửa.

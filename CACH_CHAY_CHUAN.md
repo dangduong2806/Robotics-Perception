@@ -143,12 +143,13 @@ Khi có giám khảo chấm thi, bạn chỉ cần bật máy local của mình 
    export DISPLAY=:0
    docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml --profile launch up --force-recreate ros2_launch_ugv_sim backend_proxy cloudflared
    ```
-2. **Terminal 2 (Chạy Core AI & API)**:
+2. **Terminal 2 (Chạy Web Server & API Gateway)**:
    ```bash
    cd unified_autonomy_stack
    export DOMAIN_ID=0
    export DISPLAY=:0
-   docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec ros2_launch_ugv_sim bash -c "source /opt/ros/humble/setup.bash && source /workspace/install/setup.bash && pip install 'numpy<2' fastapi uvicorn requests opencv-python pydantic huggingface_hub openai && cd /workspace/src/C2-App-139 && python3 main.py --env-config configs/hospital_rosnav_live.yaml --mission-mode explore --detector none --max-steps 999999"
+   docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec ros2_launch_ugv_sim bash -c "source /opt/ros/humble/setup.bash && source /workspace/install/setup.bash && pip install 'numpy<2' fastapi uvicorn requests opencv-python pydantic huggingface_hub openai && cd /workspace/src/C2-App-139 && python3 main.py --env-config configs/hospital_rosnav_live.yaml --mission-mode stop --detector none --max-steps 999999"
    ```
 
 ➔ Truy cập trang web chính thức: **`https://c2-app-139.vlmCanxiHospital.com`** để bắt đầu demo!
+*(Đăng ký/Đăng nhập tài khoản, sau đó nhấn **"Kích hoạt Robot & Bắt đầu vận hành"** trên giao diện Web để spawn robot động vào bản đồ mô phỏng).*
