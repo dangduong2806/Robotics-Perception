@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
 import './index.css'
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+
 function App() {
   const [token, setToken] = useState(localStorage.getItem('token') || '')
   const [username, setUsername] = useState(localStorage.getItem('username') || '')
@@ -40,7 +42,7 @@ function App() {
 
     const fetchStatus = async () => {
       try {
-        const response = await fetch('http://localhost:8000/api/status', {
+        const response = await fetch(`${API_BASE}/api/status`, {
           headers: { 'Authorization': `Bearer ${token}` }
         })
         if (response.status === 401) {
@@ -76,7 +78,7 @@ function App() {
 
     try {
       const endpoint = authMode === 'login' ? 'login' : 'register'
-      const response = await fetch(`http://localhost:8000/api/auth/${endpoint}`, {
+      const response = await fetch(`${API_BASE}/api/auth/${endpoint}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: authUsername, password: authPassword })
@@ -113,7 +115,7 @@ function App() {
     setSpawning(true)
     setAuthError('')
     try {
-      const response = await fetch('http://localhost:8000/api/robot/spawn', {
+      const response = await fetch(`${API_BASE}/api/robot/spawn`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
@@ -153,7 +155,7 @@ function App() {
     setLoading(true)
 
     try {
-      const response = await fetch('http://localhost:8000/api/chat', {
+      const response = await fetch(`${API_BASE}/api/chat`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
@@ -377,7 +379,7 @@ function App() {
   return (
     <>
       <img 
-        src={`http://localhost:8000/stream/front?token=${encodeURIComponent(token)}`} 
+        src={`${API_BASE}/stream/front?token=${encodeURIComponent(token)}`} 
         className="main-camera" 
         alt="Main Camera Stream" 
         onError={(e) => { e.target.style.display = 'none' }}
@@ -409,7 +411,7 @@ function App() {
             <i className="fa-solid fa-layer-group"></i> Minimap (Global)
           </div>
           <img 
-            src={`http://localhost:8000/stream/top?token=${encodeURIComponent(token)}`} 
+            src={`${API_BASE}/stream/top?token=${encodeURIComponent(token)}`} 
             className="minimap-img" 
             alt="Global View" 
             onError={(e) => { e.target.style.display = 'none' }}
