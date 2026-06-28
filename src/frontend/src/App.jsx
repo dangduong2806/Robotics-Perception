@@ -1,7 +1,17 @@
 import { useState, useRef, useEffect } from 'react'
 import './index.css'
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const getApiBase = () => {
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+  if (window.location.hostname.includes('vlmcanxihospital.com')) {
+    return 'https://c2-app-139-api.vlmcanxihospital.com';
+  }
+  return 'http://localhost:8000';
+};
+
+const API_BASE = getApiBase();
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem('token') || '')
