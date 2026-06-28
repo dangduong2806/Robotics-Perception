@@ -67,16 +67,16 @@ Tài liệu này ghi nhận toàn bộ cấu trúc tái thiết kế (Refactorin
 Để khởi động toàn bộ hệ thống đã được tái cấu trúc và kết nối các mô hình AI với nhau, bạn thực hiện đúng các bước sau:
 
 ### Bước 1: Khởi động hệ thống mô phỏng & Web UI
-Mở **Terminal 1** và chạy lệnh sau để khởi động Gazebo, Web UI và Nginx Proxy:
+Mở **Terminal 1** và chạy lệnh sau để khởi động Gazebo, Web UI, Nginx Proxy và Cloudflare Tunnel:
 ```bash
 # Di chuyển vào thư mục stack
 cd unified_autonomy_stack
 
-# Thiết lập biến môi trường và chạy container
+# Thiết lập biến môi trường và chạy container (thêm cloudflared để mở tunnel online)
 export DOMAIN_ID=0
 export C2_GZ_WORLD=hospital
 export DISPLAY=:0
-docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml --profile launch up --force-recreate ros2_launch_ugv_sim backend_proxy frontend_ui
+docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml --profile launch up --force-recreate ros2_launch_ugv_sim backend_proxy frontend_ui cloudflared
 ```
 *(Đợi khoảng 1-2 phút cho đến khi Gazebo spawn robot thành công và các dịch vụ mạng được thiết lập hoàn tất).*
 
@@ -94,7 +94,7 @@ docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec 
 *(Màn hình terminal sẽ in log thông báo: `🚀 [Microservices] Bật Web Dashboard API tại cổng 8080 (Background Thread)` và bắt đầu chu kỳ khám phá của robot).*
 
 ### Bước 3: Kiểm thử các chức năng trên Giao diện Web
-Truy cập vào trình duyệt tại địa chỉ: **`http://localhost:3000`**
+Truy cập vào trình duyệt tại địa chỉ: **`http://localhost:3000`** (nếu chạy local) hoặc **`https://c2-app-139.vlmCanxiHospital.com`** (nếu chạy bản đã deploy online).
 
 1.  **Kiểm tra Telemetry**: Các chỉ số **SPEED** (Vận tốc), **BATTERY** (Pin), và **STATE** (Trạng thái) sẽ thay đổi động mỗi 500ms theo đúng di chuyển của robot trong Gazebo.
 2.  **Kiểm tra Camera góc nhìn từ trên cao**: Khung ảnh góc trái dưới (Minimap) sẽ hiển thị camera góc nhìn từ trên trần bệnh viện xuống, bám sát hành trình robot.

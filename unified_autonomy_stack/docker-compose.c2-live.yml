@@ -35,6 +35,14 @@ services:
     networks:
       - c2_net
 
+  # 4. Cloudflare Tunnel Container
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: c2_tunnel
+    restart: always
+    network_mode: host
+    command: tunnel --no-autoupdate run --token eyJhIjoiMmQwMjMxZjQzMmFjNzljMjZkNzU4N2Y2MGZiZDc2YTAiLCJ0IjoiZDhlMzUxNGItMjcwNC00NDJjLTk2Y2UtYWZhOWM0NjViODc0IiwicyI6IllUUmhNbVEyWW1NdE5XVmlPUzAwWmpJeExXRXpZV1V0WkdaaU9UWXdabU15Wm1FdyJ9
+
 networks:
   c2_net:
     ipam:
