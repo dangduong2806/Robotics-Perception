@@ -9,10 +9,47 @@ from src.planning import SemanticGraphPlanner
 import threading
 import subprocess
 import time
+from pathlib import Path
+from xml.etree import ElementTree as ET
 
 cli_args = None
 active_robots = {} # Mapping: { username: { "robot_name": robot_name, "env": env } }
 active_robots_lock = threading.Lock()
+
+def _prepare_spawn_sdf(robot_name: str) -> str:
+    """Create a per-robot SDF so Gazebo DiffDrive listens to the bridge topic."""
+    candidates = [
+        Path("/workspace/src/ugv_gz/resources/robots/smb_arl/model.sdf"),
+        Path("/workspace/install/ugv_gz/share/ugv_gz/resources/robots/smb_arl/model.sdf"),
+        Path("unified_autonomy_stack/workspaces/ws_sim/src/ugv_gz/resources/robots/smb_arl/model.sdf"),
+    ]
+    source_sdf = next((path for path in candidates if path.exists()), None)
+    if source_sdf is None:
+        raise FileNotFoundError(
+            "Could not find smb_arl model.sdf in workspace/src, install, or local repo paths."
+        )
+
+    tree = ET.parse(source_sdf)
+    root = tree.getroot()
+    diff_drive = None
+    for plugin in root.findall(".//plugin"):
+        if plugin.get("name") == "gz::sim::systems::DiffDrive":
+            diff_drive = plugin
+            break
+    if diff_drive is None:
+        raise RuntimeError(f"DiffDrive plugin not found in {source_sdf}")
+
+    topic = diff_drive.find("topic")
+    if topic is None:
+        topic = ET.SubElement(diff_drive, "topic")
+    topic.text = f"/model/{robot_name}/cmd/vel"
+
+    output_dir = Path("/tmp/c2_ugv_models") / robot_name
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_sdf = output_dir / "model.sdf"
+    tree.write(output_sdf, encoding="utf-8", xml_declaration=True)
+    print(f"🛠️ Prepared spawn SDF for {robot_name}: DiffDrive topic={topic.text}")
+    return str(output_sdf)
 
 def spawn_robot_and_start_autopilot(username: str, robot_name: str, x: float, y: float, z: float, yaw: float):
     global active_robots
@@ -25,12 +62,18 @@ def spawn_robot_and_start_autopilot(username: str, robot_name: str, x: float, y:
             return {"success": False, "message": "Hệ thống đã đạt giới hạn tối đa 3 robot mô phỏng."}
 
     print(f"🤖 [Option A] Spawning robot model {robot_name} dynamically in Gazebo at x={x}, y={y}...")
+
+    try:
+        spawn_sdf = _prepare_spawn_sdf(robot_name)
+    except Exception as e:
+        print(f"Exception while preparing spawn SDF: {e}")
+        return {"success": False, "message": f"Failed to prepare robot SDF: {e}"}
     
     spawn_cmd = [
         "ros2", "run", "ros_gz_sim", "create",
         "-world", "map",
         "-name", robot_name,
-        "-file", "robots/smb_arl/model.sdf",
+        "-file", spawn_sdf,
         "-x", str(x), "-y", str(y), "-z", str(z),
         "-Y", str(yaw)
     ]

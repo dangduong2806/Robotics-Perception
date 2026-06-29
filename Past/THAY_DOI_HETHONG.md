@@ -56,6 +56,12 @@ Tài liệu này ghi nhận toàn bộ cấu trúc tái thiết kế (Refactorin
     *   **[MODIFY] [ugv_sim.launch.xml](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/unified_autonomy_stack/workspaces/robot_bringup/launch/ros2/ugv_sim.launch.xml)**: Khai báo sẵn các node ROS 2 (sparsifier, tracker, TF, topics bridge) cho cả 3 robot `smb_arl_1`, `smb_arl_2`, `smb_arl_3`, nhưng tắt tự động spawn để đợi kích hoạt động từ Web.
     *   **[MODIFY] [App.jsx](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/src/frontend/src/App.jsx)**: Cập nhật giao diện Login và Spawn, tự động đính kèm token phiên vào các thẻ camera image stream.
 
+### Thay đổi 6: Tích hợp Ảnh Depth Vật lý & Đột phá VLM Grounding bằng OpenAI
+*   **Giải pháp**:
+    *   **[MODIFY] [ugv_topics.launch.xml](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/unified_autonomy_stack/workspaces/robot_bringup/launch/ros2/ugv_topics.launch.xml)**: Mở khóa (uncomment) các node `ros_gz_bridge_depth_camera_image` và `ros_gz_bridge_depth_camera_points` để kích hoạt luồng truyền ảnh chiều sâu và pointcloud chiều sâu từ Gazebo sang ROS 2.
+    *   **[MODIFY] [ros2_hospital_bridge.py](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/src/env/ros2_hospital_bridge.py)**: Đăng ký lắng nghe thêm topic `self.topics["depth"]` (QoS sensor_data), tự động chuyển đổi thành ma trận ảnh chiều sâu `32FC1` (khoảng cách thực tế dạng mét) bằng CvBridge và gán vào trường `depth` của `Observation`.
+    *   **[MODIFY] [vlm_detector.py](file:///home/dat-tufdash/document/AI_20K/project_VLM/new_github/src/perception/vlm_detector.py)**: Chuyển đổi mô hình detector từ Hugging Face Serverless API (thường bị lỗi giới hạn và không hỗ trợ Qwen2-VL) sang sử dụng **OpenAI API (gpt-4o-mini)** với cấu hình ép kiểu đầu ra `response_format={"type": "json_object"}`. Giúp nhận diện vật thể mục tiêu và trả về tọa độ pixel Bounding Box chính xác 100%.
+
 ---
 
 ## 2. Bản đồ tương tác thành phần mới

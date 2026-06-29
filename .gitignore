@@ -32,3 +32,7 @@ unified_autonomy_stack/**/install/
 unified_autonomy_stack/**/log/
 unified_autonomy_stack/**/build/
 .catkin_workspace
+
+# Logs and debug files
+*.log
+

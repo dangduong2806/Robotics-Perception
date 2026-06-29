@@ -58,11 +58,20 @@ class Ros2HospitalBridge:
         self.Image = Image
         self.cv_bridge = CvBridge()
         self.latest_rgb = None
+        self.latest_depth = None
         
         self.rgb_sub = self.node.create_subscription(
             self.Image,
             self.topics["rgb"],
             self._on_rgb,
+            qos_profile_sensor_data,
+        )
+        
+        # Subscribe to Depth Camera
+        self.depth_sub = self.node.create_subscription(
+            self.Image,
+            self.topics["depth"],
+            self._on_depth,
             qos_profile_sensor_data,
         )
         
@@ -77,6 +86,7 @@ class Ros2HospitalBridge:
         self.node.get_logger().info(
             f"ROS2 hospital bridge live: cmd_vel={self.topics['cmd_vel']}, "
             f"odom={self.topics['odom']}, lidar={self.topics['lidar_points']}, rgb={self.topics['rgb']}, "
+            f"depth={self.topics['depth']}, "
             f"global_camera={self.topics.get('global_camera', '/global_camera/image')}"
         )
         
@@ -115,6 +125,15 @@ class Ros2HospitalBridge:
         except Exception as e:
             self.node.get_logger().error(f"Failed to convert RGB image: {e}")
 
+    def _on_depth(self, msg):
+        try:
+            cv_image = self.cv_bridge.imgmsg_to_cv2(msg, "32FC1")
+            self.latest_depth = cv_image
+            from src.core import shared_robot_state
+            shared_robot_state.latest_depth = cv_image
+        except Exception as e:
+            self.node.get_logger().error(f"Failed to convert depth image: {e}")
+
     def _on_global_camera(self, msg):
         try:
             cv_image = self.cv_bridge.imgmsg_to_cv2(msg, "rgb8")
@@ -128,7 +147,7 @@ class Ros2HospitalBridge:
         time.sleep(0.05) # slight delay to ensure latest frames if needed
         return Observation(
             rgb=self.latest_rgb,
-            depth=None,
+            depth=self.latest_depth,
             point_cloud=self.latest_point_cloud,
             odom=self.latest_odom or Pose2D(),
             tf={},
@@ -137,6 +156,7 @@ class Ros2HospitalBridge:
                 "has_odom": self.latest_odom is not None,
                 "has_point_cloud": self.latest_point_cloud is not None,
                 "has_rgb": self.latest_rgb is not None,
+                "has_depth": self.latest_depth is not None,
             },
             topics=self.topics,
         )
@@ -247,6 +267,12 @@ class Ros2HospitalBridge:
                     self.latest_point_cloud = np.array(points, dtype=np.float32)
             else:
                 self.latest_point_cloud = msg
+            
+            # Đồng bộ sang RobotState để các API hoặc Agent truy cập trực tiếp
+            from src.core import shared_robot_state
+            shared_robot_state.latest_point_cloud = self.latest_point_cloud
         except Exception as e:
             # Silent fallback if numpy/struct fails or input format differs
             self.latest_point_cloud = msg
+            from src.core import shared_robot_state
+            shared_robot_state.latest_point_cloud = msg

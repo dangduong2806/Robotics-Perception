@@ -10,6 +10,8 @@ class RobotState:
     def __init__(self):
         self._lock = threading.Lock()
         self._latest_rgb: Optional[np.ndarray] = None
+        self._latest_depth: Optional[np.ndarray] = None
+        self._latest_point_cloud: Optional[np.ndarray] = None
         self._latest_top: Optional[np.ndarray] = None
         self._pose: Dict[str, float] = {"x": 0.0, "y": 0.0, "yaw": 0.0}
         self._goal: Optional[str] = None
@@ -39,6 +41,26 @@ class RobotState:
     def latest_rgb(self, value: Optional[np.ndarray]):
         with self._lock:
             self._latest_rgb = value
+
+    @property
+    def latest_depth(self) -> Optional[np.ndarray]:
+        with self._lock:
+            return self._latest_depth
+
+    @latest_depth.setter
+    def latest_depth(self, value: Optional[np.ndarray]):
+        with self._lock:
+            self._latest_depth = value
+
+    @property
+    def latest_point_cloud(self) -> Optional[np.ndarray]:
+        with self._lock:
+            return self._latest_point_cloud
+
+    @latest_point_cloud.setter
+    def latest_point_cloud(self, value: Optional[np.ndarray]):
+        with self._lock:
+            self._latest_point_cloud = value
 
     @property
     def latest_top(self) -> Optional[np.ndarray]:
@@ -141,6 +163,20 @@ class RobotStateProxy:
     @latest_rgb.setter
     def latest_rgb(self, value):
         get_active_robot_state().latest_rgb = value
+
+    @property
+    def latest_depth(self):
+        return get_active_robot_state().latest_depth
+    @latest_depth.setter
+    def latest_depth(self, value):
+        get_active_robot_state().latest_depth = value
+
+    @property
+    def latest_point_cloud(self):
+        return get_active_robot_state().latest_point_cloud
+    @latest_point_cloud.setter
+    def latest_point_cloud(self, value):
+        get_active_robot_state().latest_point_cloud = value
 
     @property
     def latest_top(self):

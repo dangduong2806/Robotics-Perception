@@ -11,6 +11,8 @@ class SemanticGraphPlanner:
 
     def __init__(self, safety_radius_m=0.8):
         self.safety_radius_m = float(safety_radius_m)
+        self.start_pose = None
+        self.current_mission_id = None
 
     def plan(self, observation, perception, mission):
         mode = mission.get("mode", "explore")
@@ -22,6 +24,61 @@ class SemanticGraphPlanner:
                 mode=mode,
                 done=False,
                 reason="waiting_for_instruction",
+            )
+
+        # 1. Hỗ trợ di chuyển tịnh tiến tương đối
+        if mode == "move_forward":
+            target_dist = float(mission.get("target_distance", 2.0))
+            current_odom = observation.odom
+            
+            if self.start_pose is None or self.current_mission_id != id(mission):
+                self.start_pose = current_odom
+                self.current_mission_id = id(mission)
+                print(f"🎬 [Planner] Bắt đầu di chuyển tiến: start_x={self.start_pose.x:.2f}, start_y={self.start_pose.y:.2f}, target={target_dist}m")
+                
+            dx = current_odom.x - self.start_pose.x
+            dy = current_odom.y - self.start_pose.y
+            dist_traveled = (dx**2 + dy**2)**0.5
+            
+            if dist_traveled >= target_dist:
+                print(f"🛑 [Planner] Hoàn thành di chuyển tiến {dist_traveled:.2f}m >= {target_dist}m")
+                self.start_pose = None
+                return Plan(done=True, mode="target_reached", reason="distance_completed")
+                
+            return Plan(
+                waypoints=[Pose2D(x=1.0, y=0.0, yaw=0.0)],
+                target_waypoint=Pose2D(x=1.0, y=0.0, yaw=0.0),
+                semantic_costs=self._semantic_costs(perception),
+                mode="move_forward",
+                reason="moving_ahead",
+            )
+            
+        # 2. Hỗ trợ xoay robot tương đối
+        elif mode == "rotate":
+            target_yaw_diff = float(mission.get("target_angle_deg", 90.0)) * 3.14159 / 180.0
+            current_odom = observation.odom
+            
+            if self.start_pose is None or self.current_mission_id != id(mission):
+                self.start_pose = current_odom
+                self.current_mission_id = id(mission)
+                print(f"🎬 [Planner] Bắt đầu xoay: start_yaw={self.start_pose.yaw:.2f}, target_diff={target_yaw_diff:.2f} rad")
+                
+            yaw_diff = current_odom.yaw - self.start_pose.yaw
+            while yaw_diff > 3.14159: yaw_diff -= 2 * 3.14159
+            while yaw_diff < -3.14159: yaw_diff += 2 * 3.14159
+            
+            if abs(yaw_diff) >= abs(target_yaw_diff):
+                print(f"🛑 [Planner] Hoàn thành xoay {yaw_diff:.2f} rad >= {target_yaw_diff:.2f} rad")
+                self.start_pose = None
+                return Plan(done=True, mode="target_reached", reason="angle_completed")
+                
+            yaw_speed = 0.8 if target_yaw_diff > 0 else -0.8
+            return Plan(
+                waypoints=[Pose2D(x=0.0, y=0.0, yaw=yaw_speed)],
+                target_waypoint=Pose2D(x=0.0, y=0.0, yaw=yaw_speed),
+                semantic_costs=self._semantic_costs(perception),
+                mode="rotate",
+                reason="rotating",
             )
 
         target = mission.get("target")

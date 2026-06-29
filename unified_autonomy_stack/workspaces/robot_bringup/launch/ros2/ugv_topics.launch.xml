@@ -102,7 +102,7 @@
             <remap from="$(var sensor_prefix)/rgb_cam/image/theora" to="cam/rgb/theora"/>
        </node>
 
-        <!-- <node
+        <node
             pkg="ros_gz_image"
             exec="image_bridge"
             name="ros_gz_bridge_depth_camera_image"
@@ -111,15 +111,15 @@
             <remap from="$(var sensor_prefix)/depth_cam/depth_image/compressed" to="cam/depth/compressed"/>
             <remap from="$(var sensor_prefix)/depth_cam/depth_image/compressedDepth" to="cam/depth/compressedDepth"/>
             <remap from="$(var sensor_prefix)/depth_cam/depth_image/theora" to="cam/depth/theora"/>
-        </node> -->
+        </node>
 
-        <!-- <node
+        <node
             pkg="ros_gz_bridge"
             exec="parameter_bridge"
             name="ros_gz_bridge_depth_camera_points"
             args="$(var sensor_prefix)/depth_cam/depth_image/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked">
             <remap from="$(var sensor_prefix)/depth_cam/depth_image/points" to="cam/pc"/>
-        </node> -->
+        </node>
 
 
         <!-- LIDAR -->

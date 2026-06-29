@@ -4,18 +4,19 @@ import json
 import yaml
 import numpy as np
 from typing import Tuple, List, Optional
+from openai import OpenAI
 from .base_detector import BaseDetector
-from src.utils.hf_client import numpy_to_base64, send_request
+from src.utils.hf_client import numpy_to_base64
 
 class VlmDetector(BaseDetector):
     """
-    VLM-based detector that uses the Hugging Face Inference API
+    VLM-based detector that uses OpenAI GPT-4o-mini vision model
     to perform visual grounding (object localization).
     """
     def __init__(self, config_path: str = None, load_model: bool = True):
         # Default fallback configurations
-        self.model_id = "Qwen/Qwen2-VL-7B-Instruct"
-        self.default_confidence = 0.90
+        self.model_id = "gpt-4o-mini"
+        self.default_confidence = 0.95
         
         # Load from config file if provided
         if config_path and os.path.exists(config_path):
@@ -28,11 +29,13 @@ class VlmDetector(BaseDetector):
             except Exception as e:
                 print(f"⚠️ Error loading VLM config: {e}. Using defaults.")
 
-        print(f"📡 Initialized VLM Detector using Hugging Face API (Model: {self.model_id})")
+        self.api_key = os.environ.get("OPENAI_API_KEY", "")
+        self.client = OpenAI(api_key=self.api_key)
+        print(f"📡 Initialized VLM Detector using OpenAI Vision API (Model: {self.model_id})")
 
     def detect(self, image_array: np.ndarray, target_name: str) -> Tuple[Optional[List[float]], float]:
         """
-        Detect a target object using the Hugging Face Inference API and parse its coordinates.
+        Detect a target object using the OpenAI Vision API and parse its coordinates.
         
         Args:
             image_array (np.ndarray): The input RGB image frame.
@@ -54,19 +57,33 @@ class VlmDetector(BaseDetector):
             prompt = (
                 f"Identify the object: '{target_name}' in the image.\n"
                 f"The image dimensions are: width={width}, height={height}.\n\n"
-                "You must respond in one of these formats:\n"
-                f"1. A JSON object: {{\"box\": [x_min, y_min, x_max, y_max]}} where coordinates are in pixels (0 to {width} for x, 0 to {height} for y).\n"
-                "2. Alternatively, use the Qwen-VL tag format: <box_2d>[ymin, xmin, ymax, xmax]</box_2d> where coordinates are normalized between 0 and 1000.\n"
-                "3. If the object is not detected, return: {\"box\": null}\n\n"
-                "Do not write any explanation or markdown other than the JSON or tag."
+                "You must respond in this JSON format:\n"
+                f"{{\"box\": [x_min, y_min, x_max, y_max]}} where coordinates are in pixels (0 to {width} for x, 0 to {height} for y).\n"
+                "If the object is not detected or not present, return: {\"box\": null}\n\n"
+                "Do not write any explanation, markdown, or text other than the raw JSON."
             )
             
-            # 3. Call Hugging Face API
-            response_text = send_request(
-                image_base64=image_base64,
-                prompt=prompt,
-                model_id=self.model_id
+            # 3. Call OpenAI API
+            response = self.client.chat.completions.create(
+                model=self.model_id,
+                messages=[
+                    {
+                        "role": "user",
+                        "content": [
+                            {"type": "text", "text": prompt},
+                            {
+                                "type": "image_url",
+                                "image_url": {
+                                    "url": f"data:image/jpeg;base64,{image_base64}"
+                                }
+                            }
+                        ]
+                    }
+                ],
+                max_tokens=150,
+                response_format={"type": "json_object"}
             )
+            response_text = response.choices[0].message.content
             
             # 3.5 Log the interaction
             try:
@@ -74,11 +91,11 @@ class VlmDetector(BaseDetector):
                 with open("/tmp/c2_hospital_live/vlm_interactions.log", "a", encoding="utf-8") as log_file:
                     import datetime
                     ts = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                    log_file.write(f"\n[{ts}] ===== VLM INTERACTION =====\n")
+                    log_file.write(f"\n[{ts}] ===== VLM DETECTOR INTERACTION =====\n")
                     log_file.write(f"MODEL: {self.model_id}\n")
                     log_file.write(f"TARGET: {target_name}\n")
                     log_file.write(f"PROMPT:\n{prompt}\n")
-                    log_file.write(f"----- VLM RESPONSE -----\n")
+                    log_file.write(f"----- VLM DETECTOR RESPONSE -----\n")
                     log_file.write(f"{response_text}\n")
                     log_file.write("======================================\n")
             except Exception as log_e:

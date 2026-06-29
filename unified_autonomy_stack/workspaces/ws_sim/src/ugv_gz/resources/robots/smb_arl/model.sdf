@@ -350,10 +350,10 @@
 			<wheel_separation>0.5</wheel_separation>
 			<wheel_radius>0.15</wheel_radius>
 			<odom_publish_frequency>50</odom_publish_frequency>
-			<topic>/model/smb_arl/cmd/vel</topic>
-			<odom_topic>smb_arl/drive_odom</odom_topic>
+			<topic>cmd/vel</topic>
+			<odom_topic>drive_odom</odom_topic>
 			<tf_topic>tf</tf_topic>
-			<frame_id>smb_arl/odom</frame_id>
+			<frame_id>odom</frame_id>
 			<child_frame_id>base_link</child_frame_id>
 		</plugin>
 

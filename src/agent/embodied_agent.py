@@ -127,6 +127,56 @@ class EmbodiedAgent:
                         }
                     }
                 }
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "get_object_distance",
+                    "description": "Calculate the exact physical distance to a specific target object or person in front of the robot using camera bounding box and LiDAR point cloud sensor fusion.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "object_name": {
+                                "type": "string",
+                                "description": "The name of the object to measure distance to (e.g. 'person', 'chair', 'bed', 'door')."
+                            }
+                        },
+                        "required": ["object_name"]
+                    }
+                }
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "move_forward",
+                    "description": "Move the robot straight ahead by a relative distance in meters. Use this when the user says 'tiến lên phía trước' or 'đi thẳng'.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "distance_m": {
+                                "type": "number",
+                                "description": "The distance to move forward in meters (default is 2.0)."
+                            }
+                        }
+                    }
+                }
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "rotate_robot",
+                    "description": "Rotate the robot by a relative angle in degrees (positive is counter-clockwise/left, negative is clockwise/right).",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "angle_deg": {
+                                "type": "number",
+                                "description": "The angle to rotate in degrees (e.g. 90 for left, -90 for right)."
+                            }
+                        },
+                        "required": ["angle_deg"]
+                    }
+                }
             }
         ]
 
@@ -146,6 +196,16 @@ class EmbodiedAgent:
             elif name == "stop_robot":
                 shared_mission_manager.push_mission({"mode": "stop", "target": None})
                 return "SUCCESS: Queued stop command."
+                
+            elif name == "move_forward":
+                dist = arguments.get("distance_m", 2.0)
+                shared_mission_manager.push_mission({"mode": "move_forward", "target_distance": float(dist)})
+                return f"SUCCESS: Queued move forward task by {dist} meters."
+                
+            elif name == "rotate_robot":
+                angle = arguments.get("angle_deg")
+                shared_mission_manager.push_mission({"mode": "rotate", "target_angle_deg": float(angle)})
+                return f"SUCCESS: Queued rotation task by {angle} degrees."
                 
             elif name == "ask_vision_vqa":
                 question = arguments.get("question")
@@ -206,6 +266,42 @@ class EmbodiedAgent:
                 
                 return f"SUCCESS: Configured max " + " and ".join(msg_parts) + "."
                 
+            elif name == "get_object_distance":
+                object_name = arguments.get("object_name")
+                
+                rgb = shared_robot_state.latest_rgb
+                depth = shared_robot_state.latest_depth
+                pc = shared_robot_state.latest_point_cloud
+                
+                if rgb is None:
+                    return "ERROR: Front camera feed is currently offline."
+                    
+                # 1. Run local VLM Detector
+                from src.perception.vlm_detector import VlmDetector
+                detector = VlmDetector()
+                box, confidence = detector.detect(rgb, object_name)
+                
+                if box is None:
+                    return f"Object '{object_name}' was not detected in the current camera view."
+                    
+                # 2. Calculate distance using GeometricSemanticPerception logic
+                from src.perception.semantic_perception import GeometricSemanticPerception
+                perception = GeometricSemanticPerception()
+                
+                class DummyObservation:
+                    def __init__(self, rgb_val, depth_val, pc_val):
+                        self.rgb = rgb_val
+                        self.depth = depth_val
+                        self.point_cloud = pc_val
+                        
+                obs = DummyObservation(rgb, depth, pc)
+                dist = perception._median_depth(obs, box)
+                
+                if dist is None:
+                    return f"Object '{object_name}' was detected, but its exact distance could not be measured by the sensors (no depth or LiDAR feedback in the region)."
+                    
+                return f"SUCCESS: The target '{object_name}' is located at {dist:.2f} meters from the robot."
+                
             else:
                 return f"ERROR: Unknown tool function '{name}'."
         except Exception as e:
@@ -224,10 +320,13 @@ class EmbodiedAgent:
                     "You MUST use tools to interact with the robot and see the environment. Never guess, hallucinate, or say you don't have access if a tool is available.\n"
                     "Specifically:\n"
                     "1. If the user asks about what the robot sees, what is in front, what is in the corridor, or asks you to describe the camera view, you MUST call the `ask_vision_vqa` tool with the user's question.\n"
-                    "2. If the user asks to move or go somewhere, call `navigate_to_room`.\n"
-                    "3. If the user asks to stop, call `stop_robot`.\n"
+                    "2. If the user asks to navigate to a specific room or object, call `navigate_to_room`.\n"
+                    "3. If the user gives a relative directional command like 'tiến lên', 'đi thẳng', 'move forward', call `move_forward`.\n"
+                    "4. If the user asks to turn or rotate, call `rotate_robot`.\n"
+                    "5. If the user asks to stop, call `stop_robot`.\n"
                     "4. If the user asks to change speed, call `set_robot_speed`.\n"
                     "5. If the user asks about coordinates, pose, battery, or speed, call `get_robot_telemetry`.\n"
+                    "6. If the user asks how far an object or person is from the robot, or asks to measure the distance to a specific item, you MUST call the `get_object_distance` tool with the object name.\n"
                     "Be direct, helpful, and concise. Do not talk about general medical advice unless asked. Always explain what tool you used."
                 )
             },
