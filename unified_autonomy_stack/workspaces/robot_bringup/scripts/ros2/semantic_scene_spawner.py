@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 
 import math
+import os
+import re
 import subprocess
 import tempfile
 import time
@@ -102,6 +104,19 @@ class SemanticSceneSpawner(Node):
         self.bridge_processes = []
         self.pedestrians = []
         self.last_tick = time.monotonic()
+        trace_targets = os.environ.get("C2_PED_TRACE_TARGETS", "ped_doctor_02,ped_visitor_02")
+        self.controller_trace_targets = {
+            target.strip() for target in trace_targets.split(",") if target.strip()
+        }
+        self.controller_trace_duration_s = max(
+            0.0, float(os.environ.get("C2_PED_TRACE_DURATION_S", "30.0"))
+        )
+        self.controller_trace_path = Path(
+            os.environ.get("C2_PED_TRACE_PATH", "/tmp/c2_ped_controller_trace.csv")
+        )
+        self.controller_trace_start_time = None
+        self.controller_trace_header_written = False
+        self.controller_trace_last_actual = {}
         self.wall_clock = Clock(clock_type=ClockType.STEADY_TIME)
         self.gz_node = None
         self.gz_pose_type = None
@@ -142,6 +157,17 @@ class SemanticSceneSpawner(Node):
         self._spawn_room_signs()
         self._spawn_static_obstacles()
         self._spawn_pedestrians()
+        if self.controller_trace_targets and self.controller_trace_duration_s > 0.0:
+            self.controller_trace_start_time = time.monotonic()
+            try:
+                self.controller_trace_path.unlink(missing_ok=True)
+            except Exception as exc:
+                self.get_logger().debug(f"Could not reset controller trace file: {exc}")
+            self.get_logger().info(
+                "Controller trace enabled for "
+                f"{sorted(self.controller_trace_targets)} -> {self.controller_trace_path} "
+                f"for {self.controller_trace_duration_s:.1f}s"
+            )
         self._control_timer = self.create_timer(
             1.0 / self.control_rate_hz, self._control_loop, clock=self.wall_clock
         )
@@ -343,6 +369,8 @@ class SemanticSceneSpawner(Node):
                     "target_index": 1 if len(points) > 1 else 0,
                     "direction": 1,
                     "pose": dict(start_pose),
+                    "actual_pose_miss_count": 0,
+                    "last_actual_pose_warning_time": 0.0,
                     "dwell_until": 0.0,
                     "dwell_s": max(0.0, float(item.get("dwell_s", 0.0))),
                 }
@@ -394,6 +422,18 @@ class SemanticSceneSpawner(Node):
         )
         if link is None:
             raise RuntimeError(f"{name}: canonical_link '{canonical_link}' missing in {source}")
+
+        normalize_runtime_body = name == "ped_doctor_01"
+        if normalize_runtime_body:
+            profile = self._pedestrian_profile(item)
+            height = float(item.get("collision_height", profile["height"]))
+
+            link_pose = link.find("pose")
+            if link_pose is None:
+                link_pose = ET.Element("pose")
+                link.insert(0, link_pose)
+            link_pose.text = "0 0 0 0 0 0"
+
         gravity = link.find("gravity")
         if gravity is None:
             gravity = ET.Element("gravity")
@@ -413,7 +453,22 @@ class SemanticSceneSpawner(Node):
         if inertial_pose is None:
             inertial_pose = ET.Element("pose")
             inertial.insert(0, inertial_pose)
-        inertial_pose.text = "0 0 -0.82 0 0 0"
+        if normalize_runtime_body:
+            inertial_pose.text = f"0 0 {height / 2.0:.3f} 0 0 0"
+            for collision in link.findall("collision"):
+                collision_pose = collision.find("pose")
+                if collision_pose is None:
+                    collision_pose = ET.Element("pose")
+                    collision.insert(0, collision_pose)
+                collision_pose.text = f"0 0 {height / 2.0:.3f} 0 0 0"
+            for visual in link.findall("visual"):
+                visual_pose = visual.find("pose")
+                if visual_pose is None:
+                    visual_pose = ET.Element("pose")
+                    visual.insert(0, visual_pose)
+                visual_pose.text = "0 0 0 0 0 0"
+        else:
+            inertial_pose.text = "0 0 -0.82 0 0 0"
 
         velocity_decay = link.find("velocity_decay")
         if velocity_decay is None:
@@ -676,10 +731,169 @@ class SemanticSceneSpawner(Node):
         now = time.monotonic()
         dt = max(0.001, min(0.2, now - self.last_tick))
         self.last_tick = now
+        actual_poses = self._read_actual_pedestrian_poses(
+            [ped["name"] for ped in self.pedestrians]
+        )
         for ped in self.pedestrians:
-            cmd = self._command_for_pedestrian(ped, dt, now)
+            actual_pose = actual_poses.get(ped["name"])
+            cmd = self._command_for_pedestrian(ped, dt, now, actual_pose)
+            self._trace_controller_step(ped, cmd, actual_poses.get(ped["name"]), now)
             ped["publisher"].publish(cmd)
             self._publish_gz_command(ped, cmd)
+
+    def _read_actual_pedestrian_poses(self, names):
+        names = set(names or [])
+        if not names:
+            return {}
+        try:
+            result = subprocess.run(
+                ["gz", "topic", "-e", "-t", f"/world/{self.world_name}/pose/info", "-n", "1"],
+                capture_output=True,
+                text=True,
+                timeout=0.5,
+            )
+        except Exception as exc:
+            self.get_logger().debug(f"Pedestrian actual pose read failed: {exc}")
+            return {}
+        if result.returncode != 0:
+            self.get_logger().debug(f"Pedestrian actual pose read rc={result.returncode}")
+            return {}
+        poses = {}
+        for name in names:
+            pose = self._extract_trace_pose(result.stdout, name)
+            if pose is not None:
+                poses[name] = pose
+        return poses
+
+    def _controller_trace_active(self, now):
+        if not self.controller_trace_targets or self.controller_trace_duration_s <= 0.0:
+            return False
+        if self.controller_trace_start_time is None:
+            return False
+        return now - self.controller_trace_start_time <= self.controller_trace_duration_s
+
+    def _extract_trace_pose(self, output, name):
+        marker = f'name: "{name}"'
+        index = output.find(marker)
+        if index < 0:
+            return None
+        start = output.rfind("pose {", 0, index)
+        if start < 0:
+            return None
+        end = output.find("\npose {", index + 1)
+        block = output[start:end if end >= 0 else len(output)]
+
+        def scalar(section, key, default=0.0):
+            match = re.search(rf"{section} \{{.*?\n\s*{key}: ([^\n]+)", block, re.S)
+            return float(match.group(1)) if match else default
+
+        x = scalar("position", "x")
+        y = scalar("position", "y")
+        z = scalar("position", "z")
+        qx = scalar("orientation", "x")
+        qy = scalar("orientation", "y")
+        qz = scalar("orientation", "z")
+        qw = scalar("orientation", "w", 1.0)
+        roll = math.atan2(2.0 * (qw * qx + qy * qz), 1.0 - 2.0 * (qx * qx + qy * qy))
+        sinp = 2.0 * (qw * qy - qz * qx)
+        pitch = math.copysign(math.pi / 2.0, sinp) if abs(sinp) >= 1.0 else math.asin(sinp)
+        yaw = math.atan2(2.0 * (qw * qz + qx * qy), 1.0 - 2.0 * (qy * qy + qz * qz))
+        return {"x": x, "y": y, "z": z, "roll": roll, "pitch": pitch, "yaw": yaw}
+
+    def _trace_controller_step(self, ped, cmd, actual, now):
+        if not self._controller_trace_active(now) or ped["name"] not in self.controller_trace_targets:
+            return
+        internal = ped["pose"]
+        target = (ped.get("points") or [internal])[ped.get("target_index", 0)]
+        dx = float(target["x"]) - float(internal["x"])
+        dy = float(target["y"]) - float(internal["y"])
+        desired_yaw = math.atan2(dy, dx)
+        yaw_error = _angle_wrap(desired_yaw - float(internal["yaw"]))
+        actual = actual or {}
+        actual_x = actual.get("x", float("nan"))
+        actual_y = actual.get("y", float("nan"))
+        actual_z = actual.get("z", float("nan"))
+        actual_yaw = actual.get("yaw", float("nan"))
+        delta_xy = (
+            math.hypot(float(internal["x"]) - actual_x, float(internal["y"]) - actual_y)
+            if actual
+            else float("nan")
+        )
+        delta_yaw = _angle_wrap(float(internal["yaw"]) - actual_yaw) if actual else float("nan")
+        actual_linear = float("nan")
+        actual_angular = float("nan")
+        last = self.controller_trace_last_actual.get(ped["name"])
+        if actual and last is not None:
+            dt = max(1e-6, now - last["time"])
+            actual_linear = math.hypot(actual_x - last["x"], actual_y - last["y"]) / dt
+            actual_angular = _angle_wrap(actual_yaw - last["yaw"]) / dt
+        if actual:
+            self.controller_trace_last_actual[ped["name"]] = {
+                "time": now,
+                "x": actual_x,
+                "y": actual_y,
+                "yaw": actual_yaw,
+            }
+        self._write_controller_trace_row(
+            [
+                f"{now:.6f}",
+                ped["name"],
+                ped.get("target_index", 0),
+                f"{float(target['x']):.6f}",
+                f"{float(target['y']):.6f}",
+                f"{float(internal['x']):.6f}",
+                f"{float(internal['y']):.6f}",
+                f"{float(internal.get('z', 0.0)):.6f}",
+                f"{float(internal['yaw']):.6f}",
+                f"{actual_x:.6f}",
+                f"{actual_y:.6f}",
+                f"{actual_z:.6f}",
+                f"{actual.get('roll', float('nan')):.6f}",
+                f"{actual.get('pitch', float('nan')):.6f}",
+                f"{actual_yaw:.6f}",
+                f"{delta_xy:.6f}",
+                f"{delta_yaw:.6f}",
+                f"{yaw_error:.6f}",
+                f"{float(cmd.linear.x):.6f}",
+                f"{float(cmd.angular.z):.6f}",
+                f"{actual_linear:.6f}",
+                f"{actual_angular:.6f}",
+            ]
+        )
+
+    def _write_controller_trace_row(self, row):
+        header = [
+            "time_monotonic",
+            "name",
+            "target_index",
+            "target_x",
+            "target_y",
+            "internal_x",
+            "internal_y",
+            "internal_z",
+            "internal_yaw",
+            "actual_x",
+            "actual_y",
+            "actual_z",
+            "actual_roll",
+            "actual_pitch",
+            "actual_yaw",
+            "delta_xy",
+            "delta_yaw",
+            "yaw_error_internal",
+            "cmd_linear_x",
+            "cmd_angular_z",
+            "actual_linear_speed",
+            "actual_angular_speed",
+        ]
+        try:
+            with self.controller_trace_path.open("a", encoding="utf-8") as f:
+                if not self.controller_trace_header_written:
+                    f.write(",".join(header) + "\n")
+                    self.controller_trace_header_written = True
+                f.write(",".join(str(value) for value in row) + "\n")
+        except Exception as exc:
+            self.get_logger().debug(f"Controller trace write failed: {exc}")
 
     def _publish_gz_command(self, ped, cmd):
         publisher = ped.get("gz_publisher")
@@ -749,7 +963,7 @@ class SemanticSceneSpawner(Node):
         except Exception as exc:
             self.get_logger().debug(f"Could not write semantic health report: {exc}")
 
-    def _command_for_pedestrian(self, ped, dt, now):
+    def _command_for_pedestrian(self, ped, dt, now, actual_pose=None):
         cmd = Twist()
         points = ped.get("points") or []
         if len(points) < 2:
@@ -759,6 +973,23 @@ class SemanticSceneSpawner(Node):
             return cmd
 
         pose = ped["pose"]
+        if actual_pose:
+            pose["x"] = float(actual_pose["x"])
+            pose["y"] = float(actual_pose["y"])
+            pose["z"] = float(actual_pose.get("z", pose.get("z", 0.0)))
+            pose["yaw"] = float(actual_pose["yaw"])
+            ped["actual_pose_miss_count"] = 0
+        else:
+            ped["actual_pose_miss_count"] = ped.get("actual_pose_miss_count", 0) + 1
+            if (
+                ped["actual_pose_miss_count"] > 3
+                and now - ped.get("last_actual_pose_warning_time", 0.0) > 5.0
+            ):
+                ped["last_actual_pose_warning_time"] = now
+                self.get_logger().warn(
+                    f"{ped['name']}: actual Gazebo pose unavailable for "
+                    f"{ped['actual_pose_miss_count']} control cycles; using last known pose fallback."
+                )
         target = points[ped["target_index"]]
         dx = target["x"] - pose["x"]
         dy = target["y"] - pose["y"]
@@ -780,10 +1011,6 @@ class SemanticSceneSpawner(Node):
 
         cmd.linear.x = float(linear)
         cmd.angular.z = float(angular)
-
-        pose["yaw"] = _angle_wrap(pose["yaw"] + angular * dt)
-        pose["x"] += linear * math.cos(pose["yaw"]) * dt
-        pose["y"] += linear * math.sin(pose["yaw"]) * dt
         return cmd
 
     def _sample_trajectory(self, ped, now):

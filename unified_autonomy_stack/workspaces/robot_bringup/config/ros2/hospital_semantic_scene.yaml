@@ -119,32 +119,32 @@ pedestrians:
     model: semantic_pedestrian_doctor
     task: west_exam_room_round_clear_lane
     start: {x: -6.6, y: -4.4, z: 0.0, yaw: 0.0}
-    waypoints: [{x: -4.4, y: -4.4}, {x: -4.4, y: -1.7}, {x: -6.6, y: -1.7}]
-    speed_mps: 0.32
+    waypoints: [{x: -4.4, y: -4.4}, {x: -4.4, y: -3.8}, {x: -6.6, y: -3.8}]
+    speed_mps: 0.43
     dwell_s: 1.5
   - name: ped_doctor_02
     role: doctor
     model: semantic_pedestrian_doctor
     task: east_exam_room_round_clear_lane
     start: {x: 5.5, y: -4.4, z: 0.0, yaw: 0.0}
-    waypoints: [{x: 6.9, y: -4.4}, {x: 6.9, y: -1.7}, {x: 5.5, y: -1.7}]
-    speed_mps: 0.30
+    waypoints: [{x: 6.9, y: -4.4}, {x: 6.9, y: -3.8}, {x: 5.5, y: -3.8}]
+    speed_mps: 0.41
     dwell_s: 1.0
   - name: ped_nurse_01
     role: nurse
     model: semantic_pedestrian_nurse
     task: west_reception_patrol_clear_lane
-    start: {x: -3.8, y: 2.9, z: 0.0, yaw: 1.57}
-    waypoints: [{x: -3.8, y: 5.1}, {x: -2.2, y: 5.1}, {x: -2.2, y: 2.9}]
-    speed_mps: 0.24
+    start: {x: -3.8, y: 3.8, z: 0.0, yaw: 1.57}
+    waypoints: [{x: -3.8, y: 5.1}, {x: -2.2, y: 5.1}, {x: -2.2, y: 3.8}]
+    speed_mps: 0.32
     dwell_s: 0.8
   - name: ped_nurse_02
     role: nurse
     model: semantic_pedestrian_nurse
     task: east_reception_patrol_clear_lane
-    start: {x: 1.8, y: 2.9, z: 0.0, yaw: 1.57}
-    waypoints: [{x: 1.8, y: 5.1}, {x: 3.4, y: 5.1}, {x: 3.4, y: 2.9}]
-    speed_mps: 0.25
+    start: {x: 1.8, y: 3.8, z: 0.0, yaw: 1.57}
+    waypoints: [{x: 1.8, y: 5.1}, {x: 3.4, y: 5.1}, {x: 3.4, y: 3.8}]
+    speed_mps: 0.34
     dwell_s: 0.5
   - name: ped_patient_01
     role: patient
@@ -152,7 +152,7 @@ pedestrians:
     task: west_waiting_area_slow_walk_front_of_chairs
     start: {x: -8.4, y: 4.8, z: 0.0, yaw: 0.0}
     waypoints: [{x: -6.4, y: 4.8}, {x: -6.4, y: 5.2}, {x: -8.4, y: 5.2}]
-    speed_mps: 0.17
+    speed_mps: 0.23
     dwell_s: 2.0
   - name: ped_patient_02
     role: patient
@@ -160,15 +160,15 @@ pedestrians:
     task: east_waiting_area_slow_walk_front_of_chairs
     start: {x: 5.5, y: 4.8, z: 0.0, yaw: 0.0}
     waypoints: [{x: 7.3, y: 4.8}, {x: 7.3, y: 5.2}, {x: 5.5, y: 5.2}]
-    speed_mps: 0.18
+    speed_mps: 0.24
     dwell_s: 2.0
   - name: ped_patient_03
     role: patient
     model: semantic_pedestrian_patient
     task: central_exam_waiting_short_walk_clear_lane
-    start: {x: -1.7, y: -3.5, z: 0.0, yaw: 0.0}
-    waypoints: [{x: 1.7, y: -3.5}, {x: 1.7, y: -2.3}, {x: -1.7, y: -2.3}]
-    speed_mps: 0.15
+    start: {x: -1.7, y: -3.8, z: 0.0, yaw: 0.0}
+    waypoints: [{x: 1.7, y: -3.8}, {x: 1.7, y: -4.4}, {x: -1.7, y: -4.4}]
+    speed_mps: 0.20
     dwell_s: 1.6
   - name: ped_visitor_01
     role: visitor
@@ -176,7 +176,7 @@ pedestrians:
     task: west_waiting_visitor_crossing_below_seats
     start: {x: -8.4, y: 3.6, z: 0.0, yaw: 0.0}
     waypoints: [{x: -6.4, y: 3.6}, {x: -5.0, y: 3.6}, {x: -5.0, y: 4.2}]
-    speed_mps: 0.26
+    speed_mps: 0.35
     dwell_s: 0.8
   - name: ped_visitor_02
     role: visitor
@@ -184,7 +184,7 @@ pedestrians:
     task: east_waiting_visitor_crossing_below_seats
     start: {x: 4.8, y: 3.6, z: 0.0, yaw: 0.0}
     waypoints: [{x: 6.2, y: 3.6}, {x: 7.0, y: 3.6}, {x: 7.0, y: 4.0}]
-    speed_mps: 0.28
+    speed_mps: 0.38
     dwell_s: 0.8
   - name: ped_visitor_03
     role: visitor
@@ -192,7 +192,7 @@ pedestrians:
     task: rear_central_hall_visit_slow_walk
     start: {x: 5.0, y: -15.6, z: 0.0, yaw: -1.57}
     waypoints: [{x: 5.0, y: -18.4}, {x: 5.0, y: -20.6}, {x: 5.8, y: -20.6}, {x: 5.8, y: -18.4}]
-    speed_mps: 0.22
+    speed_mps: 0.30
     dwell_s: 0.5
   - name: ped_doctor_03
     role: doctor
@@ -200,7 +200,7 @@ pedestrians:
     task: rear_west_ward_doctor_round
     start: {x: -9.2, y: -13.2, z: 0.0, yaw: -1.57}
     waypoints: [{x: -9.2, y: -15.6}, {x: -7.8, y: -15.6}, {x: -7.8, y: -13.2}]
-    speed_mps: 0.29
+    speed_mps: 0.39
     dwell_s: 1.0
   - name: ped_doctor_04
     role: doctor
@@ -208,7 +208,7 @@ pedestrians:
     task: rear_east_ward_doctor_round
     start: {x: 8.2, y: -15.2, z: 0.0, yaw: -1.57}
     waypoints: [{x: 8.2, y: -18.2}, {x: 6.9, y: -18.2}, {x: 6.9, y: -15.2}]
-    speed_mps: 0.30
+    speed_mps: 0.40
     dwell_s: 1.0
   - name: ped_nurse_03
     role: nurse
@@ -216,7 +216,7 @@ pedestrians:
     task: rear_west_supply_check
     start: {x: -10.0, y: -17.0, z: 0.0, yaw: -1.57}
     waypoints: [{x: -10.0, y: -18.5}, {x: -8.8, y: -18.5}, {x: -8.8, y: -17.0}]
-    speed_mps: 0.24
+    speed_mps: 0.33
     dwell_s: 0.6
   - name: ped_nurse_04
     role: nurse
@@ -224,7 +224,7 @@ pedestrians:
     task: rear_east_supply_check
     start: {x: 9.2, y: -18.8, z: 0.0, yaw: 0.0}
     waypoints: [{x: 7.7, y: -18.8}, {x: 7.7, y: -20.1}, {x: 9.2, y: -20.1}]
-    speed_mps: 0.25
+    speed_mps: 0.34
     dwell_s: 0.6
   - name: ped_patient_04
     role: patient
@@ -232,7 +232,7 @@ pedestrians:
     task: rear_west_patient_slow_walk
     start: {x: -6.6, y: -18.8, z: 0.0, yaw: 0.0}
     waypoints: [{x: -5.3, y: -18.8}, {x: -5.3, y: -20.2}, {x: -6.6, y: -20.2}]
-    speed_mps: 0.14
+    speed_mps: 0.19
     dwell_s: 1.8
   - name: ped_patient_05
     role: patient
@@ -240,7 +240,7 @@ pedestrians:
     task: rear_east_patient_slow_walk
     start: {x: 6.2, y: -21.4, z: 0.0, yaw: 0.0}
     waypoints: [{x: 7.3, y: -21.4}, {x: 7.3, y: -22.6}, {x: 6.2, y: -22.6}]
-    speed_mps: 0.15
+    speed_mps: 0.20
     dwell_s: 1.8
   - name: ped_patient_06
     role: patient
@@ -248,23 +248,23 @@ pedestrians:
     task: reception_slow_walk_west_lane
     start: {x: -2.8, y: 6.0, z: 0.0, yaw: 0.0}
     waypoints: [{x: -1.4, y: 6.0}, {x: -1.4, y: 6.7}, {x: -2.8, y: 6.7}]
-    speed_mps: 0.13
+    speed_mps: 0.18
     dwell_s: 2.2
   - name: ped_visitor_04
     role: visitor
     model: semantic_pedestrian_visitor
     task: west_entry_to_waiting_lane
-    start: {x: -7.6, y: 2.2, z: 0.0, yaw: 0.0}
-    waypoints: [{x: -6.4, y: 2.2}, {x: -6.4, y: 2.8}, {x: -7.6, y: 2.8}]
-    speed_mps: 0.23
+    start: {x: -7.6, y: 3.6, z: 0.0, yaw: 0.0}
+    waypoints: [{x: -6.4, y: 3.6}, {x: -6.4, y: 4.1}, {x: -7.6, y: 4.1}]
+    speed_mps: 0.31
     dwell_s: 0.8
   - name: ped_visitor_05
     role: visitor
     model: semantic_pedestrian_visitor
     task: east_entry_to_waiting_lane
-    start: {x: 5.4, y: 2.0, z: 0.0, yaw: 0.0}
-    waypoints: [{x: 6.6, y: 2.0}, {x: 6.6, y: 2.5}, {x: 5.4, y: 2.5}]
-    speed_mps: 0.24
+    start: {x: 5.4, y: 3.6, z: 0.0, yaw: 0.0}
+    waypoints: [{x: 6.6, y: 3.6}, {x: 6.6, y: 4.1}, {x: 5.4, y: 4.1}]
+    speed_mps: 0.32
     dwell_s: 0.8
   - name: ped_visitor_06
     role: visitor
@@ -272,5 +272,5 @@ pedestrians:
     task: rear_service_corridor_visit
     start: {x: 2.2, y: -24.2, z: 0.0, yaw: -1.57}
     waypoints: [{x: 2.2, y: -27.2}, {x: 3.8, y: -27.2}, {x: 3.8, y: -24.2}]
-    speed_mps: 0.21
+    speed_mps: 0.28
     dwell_s: 0.7
