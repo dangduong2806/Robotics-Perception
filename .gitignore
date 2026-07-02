@@ -18,7 +18,7 @@ build/
 *:Zone.Identifier
 
 # AI logs — tracked structure, ignored content
-.ai-log/*.jsonl
+.ai-log/
 
 # model
 /data/weights/*.pt
@@ -26,6 +26,8 @@ build/
 # data
 /data/test_images/*.jpg
 /data/test_images/*.png
+/data/eval_frames/
+/data/eval_frames_5/
 
 # ROS 2 Workspaces
 unified_autonomy_stack/**/install/
@@ -35,4 +37,7 @@ unified_autonomy_stack/**/build/
 
 # Logs and debug files
 *.log
-
+logs/*
+!logs/eval/
+logs/eval/*
+!logs/eval/*.md

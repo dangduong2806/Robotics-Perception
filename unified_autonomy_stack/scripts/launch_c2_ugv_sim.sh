@@ -151,4 +151,4 @@ if [[ "$world_name" == "pittsburgh_mine" ]]; then
 fi
 
 echo "[c2-live] Launching UGV sim world: $world_name"
-exec ros2 launch robot_bringup ugv_sim.launch.xml world:="$world_name"
+exec ros2 launch robot_bringup ugv_sim.launch.xml world:="$world_name" headless:=true
