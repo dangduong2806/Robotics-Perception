@@ -1,3 +1,6 @@
+AI log
+bash scripts/setup_hooks.sh
+
 # Hướng dẫn chạy và Deploy Simulation C2-Live (Chuẩn hóa 3 phần)
 
 File này lưu lại toàn bộ các bước thiết lập, biên dịch, chạy và deploy dự án từ trạng thái "chưa có gì" cho đến khi hệ thống hoạt động hoàn chỉnh trực tuyến.
@@ -54,6 +57,12 @@ Bật giao diện React Dashboard (cổng 3000) và Nginx Reverse Proxy (cổng 
 cd unified_autonomy_stack
 docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml up -d backend_proxy frontend_ui
 ```
+*   **Lưu ý**: Nếu bạn đang muốn chạy mô phỏng trên máy local nhưng lại muốn thử nghiệm kết nối trực tuyến với Vercel (Online Hybrid), bạn **không cần** bật `frontend_ui` ở đây (vì ta dùng giao diện trên Vercel). Thay vào đó, hãy khởi động Cloudflare Tunnel `cloudflared` để liên kết cổng API local ra Internet:
+    ```bash
+    cd unified_autonomy_stack
+    docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml up -d backend_proxy cloudflared
+    ```
+
 
 ### 4. Terminal 4: Khởi động Core Autopilot (main.py)
 Chạy bộ điều khiển tự hành, cầu nối ROS 2 và VLM Vision:
@@ -135,6 +144,7 @@ docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec 
 
 ### 5. Khởi động chạy Live Demo trực tuyến
 Khi trình diễn báo cáo, bạn chỉ cần khởi chạy các dịch vụ trên máy của mình:
+    conda activate ai_workspace
 
 *   **Terminal 1 (Bật Simulator + Proxy + Tunnel Cloudflare)**:
     ```bash
@@ -142,15 +152,18 @@ Khi trình diễn báo cáo, bạn chỉ cần khởi chạy các dịch vụ tr
     export DOMAIN_ID=0
     export C2_GZ_WORLD=hospital
     export DISPLAY=:0
-    docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml --profile launch up --force-recreate ros2_launch_ugv_sim backend_proxy cloudflared
+    export C2_SEMANTIC_SCENE=true
+    docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml --profile launch up --force-recreate ros2_launch_ugv_sim backend_proxy frontend_ui cloudflared
     ```
 *   **Terminal 2 (Bật Core Autopilot & API Bridge)**:
     ```bash
     cd unified_autonomy_stack
     export DOMAIN_ID=0
     export DISPLAY=:0
+    export C2_SEMANTIC_SCENE=true
     docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec ros2_launch_ugv_sim bash -c "source /opt/ros/humble/setup.bash && source /workspace/install/setup.bash && pip install 'numpy<2' fastapi uvicorn requests opencv-python pydantic huggingface_hub openai && cd /workspace/src/C2-App-139 && python3 main.py --env-config configs/hospital_rosnav_live.yaml --mission-mode stop --detector vlm --max-steps 999999"
     ```
+
 
 ➔ Truy cập địa chỉ URL chính thức: **`https://c2-app-139.vlmcanxihospital.com`** từ bất kỳ thiết bị nào (kể cả điện thoại di động) để trải nghiệm điều khiển robot tự hành trong bệnh viện bằng ngôn ngữ tự nhiên thông qua VLM!
 *(Lưu ý xóa cache trình duyệt bằng cách nhấn `Ctrl + Shift + R` nếu cập nhật giao diện mới).*

@@ -31,6 +31,8 @@ function App() {
   ])
   const [inputText, setInputText] = useState('')
   const [loading, setLoading] = useState(false)
+  const [showCommandMenu, setShowCommandMenu] = useState(false)
+  const [cmdStatus, setCmdStatus] = useState('')
   const [robotStatus, setRobotStatus] = useState({
     speed: 0.0,
     battery: 89,
@@ -152,6 +154,30 @@ function App() {
     setUsername('')
     setIsSpawned(false)
     setAuthError('')
+  }
+
+  const handleCommandRoom = async (room) => {
+    setShowCommandMenu(false)
+    setCmdStatus(`Sending: ${room}...`)
+    try {
+      const response = await fetch(`${API_BASE}/api/robot/command_room`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ room })
+      })
+      const data = await response.json()
+      if (!response.ok) {
+        setCmdStatus(`Error: ${data.detail || 'Failed'}`)
+      } else {
+        setCmdStatus(`Success: Navigating to ${room}`)
+      }
+    } catch (err) {
+      setCmdStatus('Error: Network connection')
+    }
+    setTimeout(() => setCmdStatus(''), 4000)
   }
 
   const handleSend = async () => {
@@ -435,29 +461,60 @@ function App() {
           </div>
           <div className="dash-divider"></div>
           <div className="dash-column">
-            <span className="dash-label">BATTERY</span>
-            <span className="dash-value" style={{color: '#4CAF50'}}>{robotStatus.battery} <span className="dash-unit">%</span></span>
-          </div>
-          <div className="dash-divider"></div>
-          <div className="dash-column">
             <span className="dash-label">STATE</span>
             <span className="dash-value" style={{color: robotStatus.status === 'STOP' ? '#ff4d4d' : '#4C84FF'}}>{robotStatus.status}</span>
           </div>
         </div>
 
         <div className="bottom-right">
-          <div className="action-btn">
-            <div className="btn-circle glass-panel active">
-              <i className="fa-solid fa-gamepad"></i>
+          {cmdStatus && (
+            <div style={{ position: 'absolute', top: '-40px', right: '0', background: 'rgba(0,0,0,0.7)', padding: '5px 10px', borderRadius: '5px', color: '#fff', fontSize: '12px', whiteSpace: 'nowrap' }}>
+              {cmdStatus}
             </div>
-            <span>Auto</span>
-          </div>
-          <div className="action-btn">
-            <div className="btn-circle glass-panel">
-              <i className="fa-solid fa-hand"></i>
+          )}
+          <div className="action-btn" onClick={() => setShowCommandMenu(!showCommandMenu)}>
+            <div className={`btn-circle glass-panel ${showCommandMenu ? 'active' : ''}`}>
+              <i className="fa-solid fa-location-arrow"></i>
             </div>
-            <span>Manual</span>
+            <span>Command</span>
           </div>
+          
+          {showCommandMenu && (
+            <div className="glass-panel" style={{
+              position: 'absolute',
+              bottom: '80px',
+              right: '0',
+              width: '180px',
+              padding: '10px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px',
+              zIndex: 100
+            }}>
+              <div style={{fontSize: '12px', color: '#aaa', fontWeight: 'bold', paddingBottom: '5px', borderBottom: '1px solid rgba(255,255,255,0.1)'}}>
+                SELECT ROOM
+              </div>
+              {['Reception', 'Ward A', 'Ward B', 'ICU', 'Pharmacy'].map(room => (
+                <div 
+                  key={room}
+                  onClick={() => handleCommandRoom(room)}
+                  style={{
+                    padding: '8px',
+                    cursor: 'pointer',
+                    borderRadius: '6px',
+                    background: 'rgba(255,255,255,0.05)',
+                    fontSize: '14px',
+                    transition: '0.2s'
+                  }}
+                  onMouseEnter={(e) => e.target.style.background = 'rgba(76, 132, 255, 0.3)'}
+                  onMouseLeave={(e) => e.target.style.background = 'rgba(255,255,255,0.05)'}
+                >
+                  <i className="fa-solid fa-door-open" style={{marginRight: '8px', color: '#4C84FF'}}></i>
+                  {room}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="center-right glass-panel">

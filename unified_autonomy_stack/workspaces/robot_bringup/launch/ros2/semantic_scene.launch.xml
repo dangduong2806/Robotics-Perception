@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<launch>
+  <arg name="scene_config" default="$(find-pkg-share robot_bringup)/config/ros2/hospital_semantic_scene.yaml"/>
+  <arg name="world_name" default="map"/>
+
+  <node pkg="robot_bringup" exec="semantic_scene_spawner.py" name="semantic_scene_spawner" output="screen">
+    <param name="scene_config" value="$(var scene_config)"/>
+    <param name="world_name" value="$(var world_name)"/>
+  </node>
+</launch>

@@ -901,3 +901,287 @@ cat odom_after.log | grep -E "x:|y:" | head -n 2
     key: "child_frame_id"
 
 
+---
+
+## Tổng kết workflow điều khiển UGV, nguyên nhân lỗi và cách sửa
+
+### 1. Luồng hoạt động đúng của hệ thống
+
+Kiến trúc hiện tại chạy theo mô hình **1 map bệnh viện chung, tối đa 3 robot riêng**, mỗi user sở hữu 1 robot:
+
+```text
+User A -> smb_arl_1
+User B -> smb_arl_2
+User C -> smb_arl_3
+```
+
+Khi user chat trên UI, luồng điều khiển dự kiến là:
+
+```text
+Web UI
+  -> FastAPI /api/chat
+  -> EmbodiedAgent chọn tool, ví dụ move_forward / navigate_to_room / stop_robot
+  -> shared_mission_manager lưu mission theo robot hiện tại
+  -> AutonomyWorkflowRunner của robot đó đọc mission
+  -> Perception lấy RGB/depth/lidar/odom theo namespace robot
+  -> Planner tạo plan
+  -> GroundPathController tạo ControlCommand
+  -> ROS2HospitalBridge publish geometry_msgs/Twist
+  -> ROS topic /smb_arl_N/cmd/vel
+  -> ros_gz_bridge chuyển sang Gazebo topic /model/smb_arl_N/cmd/vel
+  -> Gazebo DiffDrive plugin nhận Twist
+  -> bánh xe robot quay, odom thay đổi
+```
+
+Ví dụ với robot 1:
+
+```text
+User 1
+  -> /smb_arl_1/cmd/vel                 (ROS2)
+  -> /model/smb_arl_1/cmd/vel           (Gazebo)
+  -> DiffDrive của smb_arl_1
+```
+
+Với robot 2:
+
+```text
+User 2
+  -> /smb_arl_2/cmd/vel                 (ROS2)
+  -> /model/smb_arl_2/cmd/vel           (Gazebo)
+  -> DiffDrive của smb_arl_2
+```
+
+Điểm quan trọng: trong chế độ multi-user/multi-robot, **không được dùng chung `/cmd/vel`** cho tất cả robot. Mỗi robot phải có topic điều khiển riêng.
+
+### 2. Bằng chứng từ log debug
+
+Các bước debug đã chứng minh:
+
+```text
+Python / ROS2 đã publish được Twist:
+/smb_arl_1/cmd/vel có linear.x = 1.5
+```
+
+Bridge cũng chuyển được lệnh sang Gazebo:
+
+```text
+/model/smb_arl_1/cmd/vel có linear.x = 1.5
+```
+
+Nhưng robot không chạy khi publish vào:
+
+```text
+/model/smb_arl_1/cmd/vel
+```
+
+Trong log simulator lại có dòng:
+
+```text
+DiffDrive subscribing to twist messages on [cmd/vel]
+```
+
+Kiểm tra trực tiếp Gazebo topic cũng thấy:
+
+```text
+gz topic -i -t cmd/vel
+
+No publishers on topic [cmd/vel]
+Subscribers:
+  ..., gz.msgs.Twist
+```
+
+và:
+
+```text
+gz topic -i -t /cmd/vel
+
+No publishers on topic [/cmd/vel]
+Subscribers:
+  ..., gz.msgs.Twist
+```
+
+Tức là DiffDrive không nghe `/model/smb_arl_1/cmd/vel`; nó đang nghe topic chung `cmd/vel` hoặc `/cmd/vel`.
+
+Khi publish trực tiếp vào `/cmd/vel`, robot chạy thật. Kết quả odom đúng sau khi grep lại:
+
+```text
+=== Tọa độ trước khi chạy ===
+    x: 5.7241805942857261e-11
+    y: 15
+=== Tọa độ sau khi chạy ===
+    x: 8.4437699306220059e-07
+    y: 12.399271660640133
+```
+
+Robot đã đi khoảng 2.6m theo trục Y. Điều này chứng minh:
+
+```text
+DiffDrive hoạt động.
+Physics hoạt động.
+Bánh xe/model không bị hỏng.
+Lỗi nằm ở mismatch topic điều khiển.
+```
+
+### 3. Nguyên nhân lỗi
+
+Lỗi nằm ở chỗ topic ROS/Gazebo bridge và topic DiffDrive không trùng nhau.
+
+Bridge trong `ugv_topics.launch.xml` đang tạo topic Gazebo theo từng robot:
+
+```text
+/model/smb_arl_1/cmd/vel
+/model/smb_arl_2/cmd/vel
+/model/smb_arl_3/cmd/vel
+```
+
+Nhưng `model.sdf` gốc của robot lại có:
+
+```xml
+<topic>cmd/vel</topic>
+```
+
+Khi spawn robot với tên `smb_arl_1`, DiffDrive vẫn subscribe vào:
+
+```text
+cmd/vel
+```
+
+thay vì:
+
+```text
+/model/smb_arl_1/cmd/vel
+```
+
+Vì vậy luồng user bị đứt ở đoạn cuối:
+
+```text
+ROS /smb_arl_1/cmd/vel
+  -> bridge OK
+Gazebo /model/smb_arl_1/cmd/vel
+  -> DiffDrive KHÔNG nghe topic này
+  -> robot đứng im
+```
+
+### 4. Vì sao lỗi này xuất hiện khi chuyển sang nhiều user / nhiều robot
+
+Nếu chỉ có 1 robot, có thể tạm publish vào topic chung `/cmd/vel` và robot vẫn chạy. Nhưng khi có 2-3 người dùng:
+
+```text
+User A muốn điều khiển smb_arl_1
+User B muốn điều khiển smb_arl_2
+User C muốn điều khiển smb_arl_3
+```
+
+nếu tất cả DiffDrive cùng nghe `/cmd/vel`, các lệnh sẽ bị lẫn:
+
+```text
+User A bảo tiến
+User B bảo dừng
+User C bảo quay
+```
+
+Tất cả có thể cùng ghi vào một topic chung, làm robot nhận lệnh sai hoặc tranh nhau. Vì vậy `/cmd/vel` chỉ nên dùng để debug, không dùng cho workflow multi-user thật.
+
+### 5. Cách sửa đã áp dụng
+
+Đã sửa trong `main.py` bằng cách tạo một file SDF tạm riêng cho từng robot trước khi spawn.
+
+Hàm mới:
+
+```python
+_prepare_spawn_sdf(robot_name: str) -> str
+```
+
+Chức năng:
+
+1. Đọc `model.sdf` gốc của `smb_arl`.
+2. Tìm plugin `gz::sim::systems::DiffDrive`.
+3. Sửa tag `<topic>` theo tên robot đang spawn.
+4. Ghi ra file tạm trong `/tmp/c2_ugv_models/<robot_name>/model.sdf`.
+5. Spawn robot bằng file SDF tạm đó.
+
+Ví dụ khi spawn `smb_arl_1`, SDF tạm sẽ có:
+
+```xml
+<topic>/model/smb_arl_1/cmd/vel</topic>
+```
+
+Khi spawn `smb_arl_2`:
+
+```xml
+<topic>/model/smb_arl_2/cmd/vel</topic>
+```
+
+Khi spawn `smb_arl_3`:
+
+```xml
+<topic>/model/smb_arl_3/cmd/vel</topic>
+```
+
+Sau sửa, luồng đúng sẽ là:
+
+```text
+User 1
+  -> ROS /smb_arl_1/cmd/vel
+  -> Gazebo /model/smb_arl_1/cmd/vel
+  -> DiffDrive smb_arl_1
+  -> robot 1 chạy
+
+User 2
+  -> ROS /smb_arl_2/cmd/vel
+  -> Gazebo /model/smb_arl_2/cmd/vel
+  -> DiffDrive smb_arl_2
+  -> robot 2 chạy
+
+User 3
+  -> ROS /smb_arl_3/cmd/vel
+  -> Gazebo /model/smb_arl_3/cmd/vel
+  -> DiffDrive smb_arl_3
+  -> robot 3 chạy
+```
+
+### 6. Cách kiểm tra sau khi restart
+
+Robot đã spawn trước khi sửa vẫn dùng SDF cũ, nên cần restart sim/backend hoặc spawn robot mới sau khi chạy lại `main.py`.
+
+Sau khi spawn lại robot, kiểm tra log simulator:
+
+```bash
+docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml logs ros2_launch_ugv_sim | grep -i "DiffDrive subscribing"
+```
+
+Kết quả mong đợi:
+
+```text
+DiffDrive subscribing to twist messages on [/model/smb_arl_1/cmd/vel]
+```
+
+hoặc với robot khác:
+
+```text
+DiffDrive subscribing to twist messages on [/model/smb_arl_2/cmd/vel]
+DiffDrive subscribing to twist messages on [/model/smb_arl_3/cmd/vel]
+```
+
+Kiểm tra Gazebo subscriber:
+
+```bash
+docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec ros2_launch_ugv_sim bash -c "gz topic -i -t /model/smb_arl_1/cmd/vel"
+```
+
+Kết quả mong đợi: topic `/model/smb_arl_1/cmd/vel` phải có subscriber từ DiffDrive.
+
+Sau đó chat trên UI:
+
+```text
+tiến lên 2m
+```
+
+Kết quả mong đợi:
+
+```text
+ROS /smb_arl_1/cmd/vel có Twist
+Gazebo /model/smb_arl_1/cmd/vel có Twist
+Odom /model/smb_arl_1/odometry thay đổi
+Robot di chuyển trên UI
+```
