@@ -5,8 +5,14 @@ backend: rosnav_hospital
 world: hospital
 robot_namespace: smb_arl
 live_execution: false
-command_duration_s: 0.25
-publish_rate_hz: 10.0
+command_duration_s: 0.15
+publish_rate_hz: 30.0
+velocity_smoother:
+  enabled: true
+  max_linear_accel: 1.0
+  max_linear_decel: 1.25
+  max_angular_accel: 1.6
+  max_angular_decel: 2.0
 scene_objects_file: configs/hospital_scene_objects.yaml
 
 topics:

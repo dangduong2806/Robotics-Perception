@@ -43,6 +43,7 @@ class RosnavHospitalEnv(BaseSimEnvironment):
         self.live_execution = bool(self.config.get("live_execution", False))
         self.command_duration_s = float(self.config.get("command_duration_s", 0.25))
         self.publish_rate_hz = float(self.config.get("publish_rate_hz", 10.0))
+        self.velocity_smoother_config = dict(self.config.get("velocity_smoother", {}) or {})
         self.scene_spec = load_hospital_scene_spec(self.config)
         self.last_observation = Observation(odom=Pose2D(), topics=self.topics)
         self.ros2_bridge = None
@@ -55,6 +56,7 @@ class RosnavHospitalEnv(BaseSimEnvironment):
                 topics=self.topics,
                 command_duration_s=self.command_duration_s,
                 publish_rate_hz=self.publish_rate_hz,
+                velocity_smoother_config=self.velocity_smoother_config,
             )
             print("✅ ROS2 live execution enabled: commands publish to cmd_vel.")
         else:

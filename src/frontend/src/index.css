@@ -56,9 +56,55 @@ body {
     top: 24px;
     left: 24px;
     padding: 12px 20px;
+    min-width: 250px;
     display: flex;
     flex-direction: column;
     gap: 8px;
+}
+
+.debug-panel {
+    position: absolute;
+    top: 132px;
+    left: 24px;
+    width: 300px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.debug-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 2px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.debug-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 18px;
+    font-size: 12px;
+    line-height: 1.25;
+}
+
+.debug-row span {
+    color: #b8b8b8;
+    white-space: nowrap;
+}
+
+.debug-row strong {
+    max-width: 174px;
+    overflow: hidden;
+    color: #ffffff;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .status-item {

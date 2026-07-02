@@ -45,14 +45,16 @@ def get_robot_name_for_user(username: str):
             return data["robot_name"]
     return "smb_arl_1"
 
-def generate_frames(robot_name: str):
+def generate_frames(robot_name: str, annotated: bool = True):
     """
     Liên tục lấy frame mới nhất từ shared_robot_state và stream qua HTTP (MJPEG).
     """
     from src.core.robot_state import set_thread_robot_namespace
     set_thread_robot_namespace(robot_name)
     while True:
-        frame = shared_robot_state.latest_rgb
+        frame = shared_robot_state.latest_annotated_rgb if annotated else None
+        if frame is None:
+            frame = shared_robot_state.latest_rgb
         
         if frame is not None:
             bgr_frame = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
@@ -130,7 +132,16 @@ def stream_front(token: str = None):
         payload = verify_token(token)
         if payload:
             robot_name = get_robot_name_for_user(payload["username"])
-    return StreamingResponse(generate_frames(robot_name), media_type="multipart/x-mixed-replace; boundary=frame")
+    return StreamingResponse(generate_frames(robot_name, annotated=True), media_type="multipart/x-mixed-replace; boundary=frame")
+
+@app.get("/stream/front/raw")
+def stream_front_raw(token: str = None):
+    robot_name = "smb_arl_1"
+    if token:
+        payload = verify_token(token)
+        if payload:
+            robot_name = get_robot_name_for_user(payload["username"])
+    return StreamingResponse(generate_frames(robot_name, annotated=False), media_type="multipart/x-mixed-replace; boundary=frame")
 
 @app.get("/stream/top")
 def stream_top(token: str = None):
@@ -146,14 +157,40 @@ def get_robot_status(user: dict = Depends(get_current_user)):
     from src.core.robot_state import set_thread_robot_namespace
     robot_name = get_robot_name_for_user(user["username"])
     set_thread_robot_namespace(robot_name)
+    perception = shared_robot_state.latest_perception
+    safety_map = perception.get("safety_map", {}) if perception else {}
+    road_map = safety_map.get("road_map", {}) if safety_map else {}
     return {
         "pose": shared_robot_state.pose,
         "goal": shared_robot_state.goal,
         "status": shared_robot_state.status,
         "battery": shared_robot_state.battery,
         "speed": shared_robot_state.speed,
-        "spawned": shared_robot_state.spawned
+        "spawned": shared_robot_state.spawned,
+        "perception": {
+            "detection_count": len(perception.get("detections", [])) if perception else 0,
+            "danger_count": safety_map.get("danger_count", 0),
+            "safety_status": safety_map.get("status"),
+            "blocked_ahead": safety_map.get("blocked_ahead", False),
+            "object_blocked_ahead": safety_map.get("object_blocked_ahead", False),
+            "pointcloud_blocked_ahead": safety_map.get("pointcloud_blocked_ahead", False),
+            "road_available": road_map.get("available", False),
+            "road_status": road_map.get("status", safety_map.get("status")),
+            "free_space_confidence": road_map.get("free_space_confidence"),
+            "safe_line_x": road_map.get("safe_line_x"),
+            "steering_error": road_map.get("steering_error"),
+            "pointcloud_obstacle_points": road_map.get("pointcloud_obstacle_points", 0),
+        },
+        "planner": shared_robot_state.latest_plan,
+        "command": shared_robot_state.latest_command,
     }
+
+@app.get("/api/perception")
+def get_robot_perception(user: dict = Depends(get_current_user)):
+    from src.core.robot_state import set_thread_robot_namespace
+    robot_name = get_robot_name_for_user(user["username"])
+    set_thread_robot_namespace(robot_name)
+    return shared_robot_state.latest_perception
 
 @app.post("/api/chat")
 async def chat_vlm(req: ChatRequest, user: dict = Depends(get_current_user)):

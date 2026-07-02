@@ -10,16 +10,20 @@ class RobotState:
     def __init__(self):
         self._lock = threading.Lock()
         self._latest_rgb: Optional[np.ndarray] = None
+        self._latest_annotated_rgb: Optional[np.ndarray] = None
         self._latest_depth: Optional[np.ndarray] = None
         self._latest_point_cloud: Optional[np.ndarray] = None
         self._latest_top: Optional[np.ndarray] = None
+        self._latest_perception: Dict = {}
+        self._latest_plan: Dict = {}
+        self._latest_command: Dict = {}
         self._pose: Dict[str, float] = {"x": 0.0, "y": 0.0, "yaw": 0.0}
         self._goal: Optional[str] = None
         self._status: str = "EXPLORE" # e.g. "EXPLORE", "NAVIGATE", "STOP"
         self._battery: int = 89
         self._speed: float = 0.0
-        self._max_linear_speed: float = 1.5
-        self._max_angular_speed: float = 1.0
+        self._max_linear_speed: float = 0.65
+        self._max_angular_speed: float = 0.75
         self._spawned: bool = False
 
     @property
@@ -41,6 +45,16 @@ class RobotState:
     def latest_rgb(self, value: Optional[np.ndarray]):
         with self._lock:
             self._latest_rgb = value
+
+    @property
+    def latest_annotated_rgb(self) -> Optional[np.ndarray]:
+        with self._lock:
+            return self._latest_annotated_rgb
+
+    @latest_annotated_rgb.setter
+    def latest_annotated_rgb(self, value: Optional[np.ndarray]):
+        with self._lock:
+            self._latest_annotated_rgb = value
 
     @property
     def latest_depth(self) -> Optional[np.ndarray]:
@@ -71,6 +85,36 @@ class RobotState:
     def latest_top(self, value: Optional[np.ndarray]):
         with self._lock:
             self._latest_top = value
+
+    @property
+    def latest_perception(self) -> Dict:
+        with self._lock:
+            return dict(self._latest_perception)
+
+    @latest_perception.setter
+    def latest_perception(self, value: Dict):
+        with self._lock:
+            self._latest_perception = value or {}
+
+    @property
+    def latest_plan(self) -> Dict:
+        with self._lock:
+            return dict(self._latest_plan)
+
+    @latest_plan.setter
+    def latest_plan(self, value: Dict):
+        with self._lock:
+            self._latest_plan = value or {}
+
+    @property
+    def latest_command(self) -> Dict:
+        with self._lock:
+            return dict(self._latest_command)
+
+    @latest_command.setter
+    def latest_command(self, value: Dict):
+        with self._lock:
+            self._latest_command = value or {}
 
     @property
     def pose(self) -> Dict[str, float]:
@@ -165,6 +209,13 @@ class RobotStateProxy:
         get_active_robot_state().latest_rgb = value
 
     @property
+    def latest_annotated_rgb(self):
+        return get_active_robot_state().latest_annotated_rgb
+    @latest_annotated_rgb.setter
+    def latest_annotated_rgb(self, value):
+        get_active_robot_state().latest_annotated_rgb = value
+
+    @property
     def latest_depth(self):
         return get_active_robot_state().latest_depth
     @latest_depth.setter
@@ -184,6 +235,27 @@ class RobotStateProxy:
     @latest_top.setter
     def latest_top(self, value):
         get_active_robot_state().latest_top = value
+
+    @property
+    def latest_perception(self):
+        return get_active_robot_state().latest_perception
+    @latest_perception.setter
+    def latest_perception(self, value):
+        get_active_robot_state().latest_perception = value
+
+    @property
+    def latest_plan(self):
+        return get_active_robot_state().latest_plan
+    @latest_plan.setter
+    def latest_plan(self, value):
+        get_active_robot_state().latest_plan = value
+
+    @property
+    def latest_command(self):
+        return get_active_robot_state().latest_command
+    @latest_command.setter
+    def latest_command(self, value):
+        get_active_robot_state().latest_command = value
 
     @property
     def pose(self):

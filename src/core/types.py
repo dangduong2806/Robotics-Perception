@@ -29,6 +29,19 @@ class Detection:
     confidence: float
     distance_m: Optional[float] = None
     position_3d: Optional[Tuple[float, float, float]] = None
+    track_id: Optional[int] = None
+    speed_percent: float = 0.0
+    vx: float = 0.0
+    vy: float = 0.0
+    azimuth_deg: Optional[float] = None
+    clock_position: Optional[str] = None
+    distance_zone: Optional[str] = None
+    distance_px: Optional[float] = None
+    is_approaching: bool = False
+    will_collide: bool = False
+    danger_score: float = 0.0
+    risk_level: str = "safe"
+    metadata: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -47,6 +60,7 @@ class PerceptionOutput:
     obstacle_map: Dict[str, Any] = field(default_factory=dict)
     downsampled_point_cloud: Any = None
     semantic_map: Dict[str, Any] = field(default_factory=dict)
+    safety_map: Dict[str, Any] = field(default_factory=dict)
     vqa_answer: Optional[str] = None
 
 
@@ -58,6 +72,7 @@ class Plan:
     mode: str = "explore"
     done: bool = False
     reason: str = ""
+    metadata: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass

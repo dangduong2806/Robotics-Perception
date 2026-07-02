@@ -1,4 +1,4 @@
-FROM unified_autonomy:ros2_base
+FROM unified_autonomy:ros2_cuda
 
 # Prevent interactive prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive
@@ -8,6 +8,9 @@ RUN apt-get update && apt-get install -y \
     wget \
     lsb-release \
     gnupg \
+    apt-file \
+    mesa-utils \
+    x11-apps \
     && wget https://packages.osrfoundation.org/gazebo.gpg -O /usr/share/keyrings/pkgs-osrf-archive-keyring.gpg \
     && echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/pkgs-osrf-archive-keyring.gpg] http://packages.osrfoundation.org/gazebo/ubuntu-stable $(lsb_release -cs) main" | tee /etc/apt/sources.list.d/gazebo-stable.list > /dev/null \
     && apt-get update \
@@ -91,11 +94,21 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/* \
     && apt-file update
 
-# Install Python dependencies for robot control scripts
+# Install Python dependencies for robot control, API, and CUDA-backed YOLO safety perception.
 RUN pip3 install --no-cache-dir \
-    numpy \
+    "numpy<2" \
     matplotlib \
-    scipy
+    scipy \
+    fastapi \
+    uvicorn \
+    requests \
+    opencv-python \
+    pydantic \
+    huggingface_hub \
+    openai \
+    ultralytics
+
+RUN python3 -c "import torch; print('PyTorch:', torch.__version__, 'CUDA:', torch.version.cuda)"
 
 # Update rosdep
 RUN rosdep update

@@ -54,6 +54,12 @@ def _prepare_spawn_sdf(robot_name: str) -> str:
 def spawn_robot_and_start_autopilot(username: str, robot_name: str, x: float, y: float, z: float, yaw: float):
     global active_robots
     from src.core.robot_state import set_thread_robot_namespace, get_active_robot_state
+    detector_arg = cli_args.detector if cli_args else None
+    print(
+        f"🧪 [Spawn] request username={username} robot_name={robot_name} "
+        f"cli_args_present={cli_args is not None} detector_arg={detector_arg}",
+        flush=True,
+    )
     
     with active_robots_lock:
         if username in active_robots:
@@ -121,9 +127,36 @@ def spawn_robot_and_start_autopilot(username: str, robot_name: str, x: float, y:
             elif cli_args and cli_args.detector == "vlm":
                 from src.perception import VlmDetector
                 detector = VlmDetector(cli_args.vlm_config)
+
+            safety_detector = None
+            safety_detector_arg = cli_args.safety_detector if cli_args else "auto"
+            if safety_detector_arg != "none":
+                if detector is not None and hasattr(detector, "detect_all"):
+                    safety_detector = detector
+                elif safety_detector_arg in {"auto", "yolo"}:
+                    try:
+                        from src.perception import YoloDetector
+                        safety_detector = YoloDetector(cli_args.yolo_config)
+                    except Exception as exc:
+                        print(
+                            "⚠️ [Spawn] safety_detector unavailable; "
+                            f"continuing without CV safety overlay: {exc}",
+                            flush=True,
+                        )
+            print(
+                f"🧪 [Spawn] detector_instance={type(detector).__name__ if detector else 'None'} "
+                f"detector_arg={cli_args.detector if cli_args else None} "
+                f"safety_detector={type(safety_detector).__name__ if safety_detector else 'None'} "
+                f"safety_detector_arg={safety_detector_arg}",
+                flush=True,
+            )
                 
             semantic_costs = env.semantic_costs() if hasattr(env, "semantic_costs") else None
-            perception = GeometricSemanticPerception(detector=detector, semantic_costs=semantic_costs)
+            perception = GeometricSemanticPerception(
+                detector=detector,
+                semantic_costs=semantic_costs,
+                safety_detector=safety_detector,
+            )
             planner = SemanticGraphPlanner()
             cmd_topic = env.status().topics.get("cmd_vel", f"/{robot_name}/cmd/vel")
             controller = GroundPathController(cmd_topic=cmd_topic)
@@ -192,6 +225,13 @@ def main():
         help="Chọn mô hình detector."
     )
     parser.add_argument(
+        "--safety-detector",
+        type=str,
+        default="auto",
+        choices=["auto", "yolo", "none"],
+        help="Detector CV dùng cho bounding box an toàn WAD."
+    )
+    parser.add_argument(
         "--target", 
         type=str, 
         default=None,
@@ -218,6 +258,13 @@ def main():
     )
     args = parser.parse_args()
     cli_args = args
+    print(
+        f"🧪 [Startup] env_config={args.env_config} detector={args.detector} "
+        f"safety_detector={args.safety_detector} "
+        f"yolo_config={args.yolo_config} vlm_config={args.vlm_config} "
+        f"mission_mode={args.mission_mode}",
+        flush=True,
+    )
     
     # Khởi chạy uvicorn trong luồng chính (chặn)
     import uvicorn
@@ -237,4 +284,5 @@ def main():
             print("✅ Đã tắt các robot thành công.")
 
 if __name__ == "__main__":
+    sys.modules.setdefault("main", sys.modules[__name__])
     main()

@@ -178,19 +178,18 @@ services:
       - DISPLAY=${DISPLAY}
       - QT_X11_NO_MITSHM=1
       - XDG_RUNTIME_DIR=/tmp/runtime-root
-      - GZ_GUI_RENDER_ENGINE=ogre
-      - GZ_SIM_RENDER_ENGINE=ogre
-      - IGN_GUI_RENDER_ENGINE=ogre
-      - IGN_SIM_RENDER_ENGINE=ogre
+      - GZ_GUI_RENDER_ENGINE=ogre2
+      - GZ_SIM_RENDER_ENGINE=ogre2
+      - IGN_GUI_RENDER_ENGINE=ogre2
+      - IGN_SIM_RENDER_ENGINE=ogre2
       - WAYLAND_DISPLAY=${WAYLAND_DISPLAY}
       - XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR}
       - PULSE_SERVER=${PULSE_SERVER}
       - NVIDIA_VISIBLE_DEVICES=all
       - NVIDIA_DRIVER_CAPABILITIES=all
+      - __NV_PRIME_RENDER_OFFLOAD=1
+      - __GLX_VENDOR_LIBRARY_NAME=nvidia
       - QT_X11_NO_MITSHM=1
-      - LIBGL_ALWAYS_SOFTWARE=1
-      - MESA_GL_VERSION_OVERRIDE=3.3
-      - GALLIUM_DRIVER=llvmpipe
     deploy:
       resources:
         reservations:

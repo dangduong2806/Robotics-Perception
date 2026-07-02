@@ -1,7 +1,18 @@
 from .base_detector import BaseDetector
+from .road_free_space_analyzer import RoadFreeSpaceAnalyzer
+from .safety_analyzer import WADSafetyAnalyzer
 from .semantic_perception import GeometricSemanticPerception
+from .wad_tracker import WADObjectTracker
 
-__all__ = ["BaseDetector", "YoloDetector", "VlmDetector", "GeometricSemanticPerception"]
+__all__ = [
+    "BaseDetector",
+    "YoloDetector",
+    "VlmDetector",
+    "GeometricSemanticPerception",
+    "RoadFreeSpaceAnalyzer",
+    "WADObjectTracker",
+    "WADSafetyAnalyzer",
+]
 
 
 def __getattr__(name):

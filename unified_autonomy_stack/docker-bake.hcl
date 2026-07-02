@@ -59,7 +59,7 @@ target "ros2_sim" {
   dockerfile = "Dockerfile.ros2_sim"
   tags       = ["${REGISTRY}:ros2_sim"]
   contexts   = {
-    "unified_autonomy:ros2_base" = "target:ros2_base"
+    "unified_autonomy:ros2_cuda" = "target:ros2_cuda"
   }
   network = "host"
 }

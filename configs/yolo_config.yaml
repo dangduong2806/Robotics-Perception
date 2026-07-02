@@ -1,5 +1,8 @@
 # YOLO detection configuration
 model_path: data/weights/yolov8n.pt
 confidence_threshold: 0.25
-device: cpu  # 'cuda' or 'cpu'
+device: cuda  # 'cuda' or 'cpu'
+imgsz: 640
+half: true  # FP16 inference on CUDA for faster YOLO runtime
+max_det: 100
 classes: null  # null to detect all classes, or a list of class IDs / names to filter

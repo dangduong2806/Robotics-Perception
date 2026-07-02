@@ -1,14 +1,23 @@
 import math
 import time
+from dataclasses import fields
 from typing import Optional
 
 from src.core import ControlCommand, Observation, Pose2D
+from src.navigation.velocity_smoother import VelocitySmoother, VelocitySmootherConfig
 
 
 class Ros2HospitalBridge:
     """ROS2 IO boundary for the hospital Gazebo environment."""
 
-    def __init__(self, topics, node_name="c2_hospital_env", command_duration_s=0.25, publish_rate_hz=10.0):
+    def __init__(
+        self,
+        topics,
+        node_name="c2_hospital_env",
+        command_duration_s=0.25,
+        publish_rate_hz=10.0,
+        velocity_smoother_config=None,
+    ):
         try:
             import rclpy
             from geometry_msgs.msg import Twist
@@ -28,6 +37,7 @@ class Ros2HospitalBridge:
         self.topics = topics
         self.command_duration_s = max(0.0, float(command_duration_s))
         self.publish_rate_hz = max(1.0, float(publish_rate_hz))
+        self.velocity_smoother = self._build_velocity_smoother(velocity_smoother_config)
         self.latest_odom: Optional[Pose2D] = None
         self.latest_point_cloud = None
 
@@ -87,7 +97,9 @@ class Ros2HospitalBridge:
             f"ROS2 hospital bridge live: cmd_vel={self.topics['cmd_vel']}, "
             f"odom={self.topics['odom']}, lidar={self.topics['lidar_points']}, rgb={self.topics['rgb']}, "
             f"depth={self.topics['depth']}, "
-            f"global_camera={self.topics.get('global_camera', '/global_camera/image')}"
+            f"global_camera={self.topics.get('global_camera', '/global_camera/image')}, "
+            f"publish_rate_hz={self.publish_rate_hz}, command_duration_s={self.command_duration_s}, "
+            f"velocity_smoother={self.velocity_smoother.metadata() if self.velocity_smoother else {'enabled': False}}"
         )
         
         # Get robot namespace from topics
@@ -142,6 +154,18 @@ class Ros2HospitalBridge:
         except Exception as e:
             self.node.get_logger().error(f"Failed to convert Global Overhead image: {e}")
 
+    def _build_velocity_smoother(self, config_dict):
+        options = dict(config_dict or {})
+        if options.get("enabled", True) is False:
+            return None
+
+        valid_keys = {field.name for field in fields(VelocitySmootherConfig)}
+        filtered = {key: value for key, value in options.items() if key in valid_keys}
+        config = VelocitySmootherConfig(**filtered)
+        if not config.enabled:
+            return None
+        return VelocitySmoother(config)
+
     def observe(self):
         # We don't need manual spin_once since the background thread handles it
         time.sleep(0.05) # slight delay to ensure latest frames if needed
@@ -162,21 +186,38 @@ class Ros2HospitalBridge:
         )
 
     def execute(self, command: ControlCommand):
-        twist = self.Twist()
-        twist.linear.x = float(command.linear_x)
-        twist.angular.z = float(command.angular_z)
-
-        deadline = time.monotonic() + self.command_duration_s
+        target_linear_x = float(command.linear_x)
+        target_angular_z = float(command.angular_z)
         sleep_s = 1.0 / self.publish_rate_hz
-        published = 0
+        duration_s = self.command_duration_s
+        if self.velocity_smoother and self._is_stop_command(target_linear_x, target_angular_z):
+            duration_s = max(duration_s, min(0.75, self.velocity_smoother.time_to_target(0.0, 0.0) + sleep_s))
 
-        if self.command_duration_s <= 0:
-            self.cmd_pub.publish(twist)
+        deadline = time.monotonic() + duration_s
+        published = 0
+        final_linear_x = target_linear_x
+        final_angular_z = target_angular_z
+        last_step = None
+        last_publish_time = time.monotonic() - sleep_s
+
+        if duration_s <= 0:
+            final_linear_x, final_angular_z, last_step = self._publish_smoothed_twist(
+                target_linear_x,
+                target_angular_z,
+                sleep_s,
+            )
             published = 1
             self.spin_once(timeout_sec=0.01)
         else:
             while time.monotonic() < deadline:
-                self.cmd_pub.publish(twist)
+                now = time.monotonic()
+                dt = now - last_publish_time
+                last_publish_time = now
+                final_linear_x, final_angular_z, last_step = self._publish_smoothed_twist(
+                    target_linear_x,
+                    target_angular_z,
+                    dt,
+                )
                 published += 1
                 self.spin_once(timeout_sec=0.0)
                 time.sleep(sleep_s)
@@ -184,17 +225,57 @@ class Ros2HospitalBridge:
         return self.observe(), {
             "ros2_live": True,
             "cmd_vel_topic": self.topics["cmd_vel"],
-            "linear_x": command.linear_x,
-            "angular_z": command.angular_z,
+            "linear_x": final_linear_x,
+            "angular_z": final_angular_z,
+            "target_linear_x": target_linear_x,
+            "target_angular_z": target_angular_z,
             "published_messages": published,
-            "command_duration_s": self.command_duration_s,
+            "command_duration_s": duration_s,
+            "publish_rate_hz": self.publish_rate_hz,
+            "velocity_smoother": self._smoother_info(last_step),
         }
+
+    def _publish_smoothed_twist(self, target_linear_x, target_angular_z, dt):
+        if self.velocity_smoother:
+            smoothed = self.velocity_smoother.step(target_linear_x, target_angular_z, dt)
+            linear_x = smoothed.linear_x
+            angular_z = smoothed.angular_z
+        else:
+            smoothed = None
+            linear_x = float(target_linear_x)
+            angular_z = float(target_angular_z)
+
+        twist = self.Twist()
+        twist.linear.x = float(linear_x)
+        twist.angular.z = float(angular_z)
+        self.cmd_pub.publish(twist)
+        return float(linear_x), float(angular_z), smoothed
+
+    def _smoother_info(self, last_step):
+        if not self.velocity_smoother:
+            return {"enabled": False}
+        info = self.velocity_smoother.metadata()
+        if last_step is not None:
+            info.update(
+                {
+                    "linear_delta": round(float(last_step.linear_delta), 4),
+                    "angular_delta": round(float(last_step.angular_delta), 4),
+                    "reached_target": bool(last_step.reached_target),
+                }
+            )
+        return info
+
+    def _is_stop_command(self, linear_x, angular_z):
+        epsilon = self.velocity_smoother.config.epsilon if self.velocity_smoother else 1e-3
+        return abs(float(linear_x)) <= epsilon and abs(float(angular_z)) <= epsilon
 
     def stop(self):
         if not hasattr(self, "cmd_pub"):
             return
         twist = self.Twist()
         self.cmd_pub.publish(twist)
+        if self.velocity_smoother:
+            self.velocity_smoother.reset()
         self.spin_once(timeout_sec=0.05)
 
     def close(self):

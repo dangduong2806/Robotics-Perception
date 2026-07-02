@@ -34,7 +34,29 @@ function App() {
   const [robotStatus, setRobotStatus] = useState({
     speed: 0.0,
     battery: 89,
-    status: 'STOP'
+    status: 'STOP',
+    perception: {
+      detection_count: 0,
+      danger_count: 0,
+      safety_status: 'waiting',
+      blocked_ahead: false,
+      object_blocked_ahead: false,
+      pointcloud_blocked_ahead: false,
+      road_available: false,
+      road_status: 'waiting',
+      free_space_confidence: null,
+      safe_line_x: null,
+      steering_error: null
+    },
+    planner: {
+      mode: '-',
+      reason: '-'
+    },
+    command: {
+      linear_x: 0.0,
+      angular_z: 0.0,
+      discrete_action: '-'
+    }
   })
   const messagesEndRef = useRef(null)
 
@@ -64,7 +86,22 @@ function App() {
           setRobotStatus({
             speed: data.speed,
             battery: data.battery,
-            status: data.status
+            status: data.status,
+            perception: data.perception || {
+              detection_count: 0,
+              danger_count: 0,
+              safety_status: 'waiting',
+              blocked_ahead: false,
+              object_blocked_ahead: false,
+              pointcloud_blocked_ahead: false,
+              road_available: false,
+              road_status: 'waiting',
+              free_space_confidence: null,
+              safe_line_x: null,
+              steering_error: null
+            },
+            planner: data.planner || { mode: '-', reason: '-' },
+            command: data.command || { linear_x: 0.0, angular_z: 0.0, discrete_action: '-' }
           })
           setIsSpawned(data.spawned)
         }
@@ -386,6 +423,32 @@ function App() {
   }
 
   // 3. Giao diện điều khiển chính Dashboard
+  const perceptionStatus = robotStatus.perception || {}
+  const plannerStatus = robotStatus.planner || {}
+  const commandStatus = robotStatus.command || {}
+  const safetyStatus = perceptionStatus.safety_status || 'clear'
+  const safetyLabel = safetyStatus === 'blocked_ahead'
+    ? 'Blocked ahead'
+    : safetyStatus.charAt(0).toUpperCase() + safetyStatus.slice(1)
+  const roadStatus = perceptionStatus.road_status || safetyStatus
+  const freeSpaceLabel = perceptionStatus.free_space_confidence == null
+    ? '-'
+    : `${Math.round(Number(perceptionStatus.free_space_confidence) * 100)}%`
+  const safeLineLabel = perceptionStatus.safe_line_x == null
+    ? '-'
+    : `${Number(perceptionStatus.safe_line_x).toFixed(0)} px`
+  const steerLabel = perceptionStatus.steering_error == null
+    ? '-'
+    : Number(perceptionStatus.steering_error).toFixed(3)
+  const cmdVelLabel = `${Number(commandStatus.linear_x || 0).toFixed(2)}, ${Number(commandStatus.angular_z || 0).toFixed(2)}`
+  const blockedLabel = perceptionStatus.blocked_ahead
+    ? 'road'
+    : perceptionStatus.object_blocked_ahead
+      ? 'object'
+      : perceptionStatus.pointcloud_blocked_ahead
+        ? 'pointcloud'
+        : 'no'
+
   return (
     <>
       <img 
@@ -404,6 +467,59 @@ function App() {
           </div>
           <div className="status-item" style={{color: '#aaa', fontSize: '12px'}}>
             ROS2 Framework
+          </div>
+          <div
+            className="status-item"
+            style={{
+              color: perceptionStatus.blocked_ahead ? '#ff4d4d' : '#4CAF50',
+              fontSize: '12px'
+            }}
+          >
+            <i className={perceptionStatus.blocked_ahead ? 'fa-solid fa-triangle-exclamation' : 'fa-solid fa-shield-halved'}></i>
+            {safetyLabel} / {perceptionStatus.danger_count || 0} danger
+          </div>
+        </div>
+
+        <div className="debug-panel glass-panel">
+          <div className="debug-title">
+            <i className="fa-solid fa-route"></i>
+            Perception Debug
+          </div>
+          <div className="debug-row">
+            <span>Detections</span>
+            <strong>{perceptionStatus.detection_count || 0}</strong>
+          </div>
+          <div className="debug-row">
+            <span>Danger</span>
+            <strong>{perceptionStatus.danger_count || 0}</strong>
+          </div>
+          <div className="debug-row">
+            <span>Free space</span>
+            <strong>{freeSpaceLabel}</strong>
+          </div>
+          <div className="debug-row">
+            <span>Safe line</span>
+            <strong>{safeLineLabel}</strong>
+          </div>
+          <div className="debug-row">
+            <span>Steer err</span>
+            <strong>{steerLabel}</strong>
+          </div>
+          <div className="debug-row">
+            <span>Blocked</span>
+            <strong>{blockedLabel}</strong>
+          </div>
+          <div className="debug-row">
+            <span>Road</span>
+            <strong>{roadStatus}</strong>
+          </div>
+          <div className="debug-row">
+            <span>Planner</span>
+            <strong>{plannerStatus.reason || '-'}</strong>
+          </div>
+          <div className="debug-row">
+            <span>cmd_vel</span>
+            <strong>{cmdVelLabel}</strong>
           </div>
         </div>
 

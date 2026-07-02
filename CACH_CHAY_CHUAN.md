@@ -19,6 +19,7 @@ File này lưu lại toàn bộ các bước thiết lập, biên dịch, chạy
 Chạy lệnh sau tại thư mục `unified_autonomy_stack` để build toàn bộ các Docker Image được định nghĩa trong hệ thống:
 ```bash
 cd unified_autonomy_stack
+docker buildx bake ros2_sim
 docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml build
 ```
 Quá trình build có thể mất từ 10-15 phút tùy thuộc vào cấu hình mạng và phần cứng máy của bạn để tải các gói ROS 2 Humble và Gazebo Sim về.
@@ -28,10 +29,21 @@ Quá trình build có thể mất từ 10-15 phút tùy thuộc vào cấu hình
 ## PHẦN B: Khởi chạy và Biên dịch Workspace mô phỏng
 *(Dành cho máy đã build xong Image, chạy Simulator và biên dịch code ROS 2 lần đầu hoặc sau mỗi lần sửa đổi file)*
 
-### 1. Terminal 1: Khởi động Simulator Gazebo
+### 1. Terminal 1: Build workspace mô phỏng trước khi chạy
+Container `ros2_launch_ugv_sim` sẽ thoát với code `2` nếu chưa có `/workspace/install/setup.bash`. Vì vậy hãy build workspace trước lần chạy đầu tiên:
+```bash
+cd /home/dangduong2806/motion_fixed/unified_autonomy_stack
+export DOMAIN_ID=0
+export C2_GZ_WORLD=hospital
+export DISPLAY=:0
+
+docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml --profile build run --rm build_sim
+```
+
+### 2. Terminal 1: Khởi động Simulator Gazebo
 Thiết lập các biến môi trường cần thiết và bật mô phỏng thế giới bệnh viện:
 ```bash
-cd unified_autonomy_stack
+cd /home/dangduong2806/motion_fixed/unified_autonomy_stack
 export DOMAIN_ID=0
 export C2_GZ_WORLD=hospital
 export DISPLAY=:0
@@ -40,30 +52,41 @@ docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml --pro
 ```
 *   **Lưu ý**: Hãy đợi khoảng 100 giây cho đến khi bản đồ bệnh viện tải xong và thấy log `[spawn_model]: Requested creation of entity` báo hiệu robot đã được đặt thành công vào bản đồ.
 
-### 2. Terminal 2: Biên dịch Workspace (Colcon Build) bên trong container
+### 3. Terminal 2: Biên dịch lại package UGV sau khi sửa model
 Do chúng ta có các chỉnh sửa về liên kết khớp động và chủ đề điều khiển trong `model.sdf`, ta cần chạy colcon để cập nhật mô hình vào thư mục chạy thực tế:
 ```bash
-cd unified_autonomy_stack
+cd /home/dangduong2806/motion_fixed/unified_autonomy_stack
 docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec ros2_launch_ugv_sim bash -c "source /opt/ros/humble/setup.bash && cd /workspace && colcon build --symlink-install --packages-select ugv_gz"
 ```
 *   **Sau khi biên dịch xong**: Quay lại Terminal 1, bấm `Ctrl + C` để tắt Simulator và chạy lại lệnh ở Bước 1 để hệ thống nạp lại mô hình robot mới được biên dịch.
 
-### 3. Terminal 3: Khởi chạy Web UI và Proxy Gateway dưới Local
+### 4. Terminal 3: Khởi chạy Web UI và Proxy Gateway dưới Local
 Bật giao diện React Dashboard (cổng 3000) và Nginx Reverse Proxy (cổng 8000):
 ```bash
-cd unified_autonomy_stack
+cd /home/dangduong2806/motion_fixed/unified_autonomy_stack
+export DOMAIN_ID=0
+export C2_GZ_WORLD=hospital
+export DISPLAY=:0
 docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml up -d backend_proxy frontend_ui
 ```
 
-### 4. Terminal 4: Khởi động Core Autopilot (main.py)
-Chạy bộ điều khiển tự hành, cầu nối ROS 2 và VLM Vision:
+### 5. Terminal 4: Khởi động Core Autopilot (main.py)
+Chạy bộ điều khiển tự hành, cầu nối ROS 2 và YOLO safety perception:
 ```bash
-cd unified_autonomy_stack
+cd /home/dangduong2806/motion_fixed/unified_autonomy_stack
 export DOMAIN_ID=0
 export DISPLAY=:0
-docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec ros2_launch_ugv_sim bash -c "source /opt/ros/humble/setup.bash && source /workspace/install/setup.bash && pip install 'numpy<2' fastapi uvicorn requests opencv-python pydantic huggingface_hub openai && cd /workspace/src/C2-App-139 && python3 main.py --env-config configs/hospital_rosnav_live.yaml --mission-mode stop --detector vlm --max-steps 999999"
+docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec ros2_launch_ugv_sim bash -c "source /opt/ros/humble/setup.bash && source /workspace/install/setup.bash && cd /workspace/src/C2-App-139 && python3 -c 'import torch; print(\"CUDA available:\", torch.cuda.is_available()); print(\"CUDA device:\", torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"CPU\")' && python3 main.py --env-config configs/hospital_rosnav_live.yaml --mission-mode stop --detector yolo --safety-detector yolo --max-steps 999999"
 ```
-*   **Lưu ý**: Cần chỉ định `'numpy<2'` trong lệnh pip để tránh lỗi xung đột `cv_bridge` với thư viện NumPy mới.
+
+Nếu muốn dùng VLM để tìm mục tiêu theo ngôn ngữ tự nhiên nhưng vẫn dùng YOLO cho safety/WAD overlay:
+```bash
+docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec -e HF_API_TOKEN=$HF_API_TOKEN ros2_launch_ugv_sim bash -c "source /opt/ros/humble/setup.bash && source /workspace/install/setup.bash && cd /workspace/src/C2-App-139 && python3 -c 'import torch; print(\"CUDA available:\", torch.cuda.is_available()); print(\"CUDA device:\", torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"CPU\")' && python3 main.py --env-config configs/hospital_rosnav_live.yaml --mission-mode stop --detector vlm --safety-detector yolo --max-steps 999999"
+```
+*   **Lưu ý**: Các dependency Python cho API, VLM client và YOLO safety đã được cài sẵn trong image `unified_autonomy:ros2_sim`. Nếu muốn kiểm tra CUDA trong container, chạy:
+    ```bash
+    docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec ros2_launch_ugv_sim bash -c "python3 -c 'import torch; print(\"CUDA available:\", torch.cuda.is_available()); print(\"CUDA device:\", torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"CPU\")'"
+    ```
 *   **Vận hành**: Truy cập `http://localhost:3000` trên trình duyệt để điều khiển trực tiếp dưới máy local.
 
 ---
@@ -136,9 +159,18 @@ docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec 
 ### 5. Khởi động chạy Live Demo trực tuyến
 Khi trình diễn báo cáo, bạn chỉ cần khởi chạy các dịch vụ trên máy của mình:
 
+*   **Terminal 0 (Build workspace trước khi demo)**:
+    ```bash
+    cd /home/dangduong2806/motion_fixed/unified_autonomy_stack
+    export DOMAIN_ID=0
+    export C2_GZ_WORLD=hospital
+    export DISPLAY=:0
+    docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml --profile build run --rm build_sim
+    docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml down --remove-orphans
+    ```
 *   **Terminal 1 (Bật Simulator + Proxy + Tunnel Cloudflare)**:
     ```bash
-    cd unified_autonomy_stack
+    cd /home/dangduong2806/motion_fixed/unified_autonomy_stack
     export DOMAIN_ID=0
     export C2_GZ_WORLD=hospital
     export DISPLAY=:0
@@ -146,10 +178,10 @@ Khi trình diễn báo cáo, bạn chỉ cần khởi chạy các dịch vụ tr
     ```
 *   **Terminal 2 (Bật Core Autopilot & API Bridge)**:
     ```bash
-    cd unified_autonomy_stack
+    cd /home/dangduong2806/motion_fixed/unified_autonomy_stack
     export DOMAIN_ID=0
     export DISPLAY=:0
-    docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec ros2_launch_ugv_sim bash -c "source /opt/ros/humble/setup.bash && source /workspace/install/setup.bash && pip install 'numpy<2' fastapi uvicorn requests opencv-python pydantic huggingface_hub openai && cd /workspace/src/C2-App-139 && python3 main.py --env-config configs/hospital_rosnav_live.yaml --mission-mode stop --detector vlm --max-steps 999999"
+    docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec ros2_launch_ugv_sim bash -c "source /opt/ros/humble/setup.bash && source /workspace/install/setup.bash && cd /workspace/src/C2-App-139 && python3 -c 'import torch; print(\"CUDA available:\", torch.cuda.is_available()); print(\"CUDA device:\", torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"CPU\")' && python3 main.py --env-config configs/hospital_rosnav_live.yaml --mission-mode stop --detector yolo --safety-detector yolo --max-steps 999999"
     ```
 
 ➔ Truy cập địa chỉ URL chính thức: **`https://c2-app-139.vlmcanxihospital.com`** từ bất kỳ thiết bị nào (kể cả điện thoại di động) để trải nghiệm điều khiển robot tự hành trong bệnh viện bằng ngôn ngữ tự nhiên thông qua VLM!
