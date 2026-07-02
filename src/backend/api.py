@@ -55,14 +55,14 @@ def generate_frames(robot_name: str, annotated: bool = True):
         frame = shared_robot_state.latest_annotated_rgb if annotated else None
         if frame is None:
             frame = shared_robot_state.latest_rgb
-        
+
         if frame is not None:
             bgr_frame = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
             ret, buffer = cv2.imencode('.jpg', bgr_frame)
             if ret:
                 yield (b'--frame\r\n'
                        b'Content-Type: image/jpeg\r\n\r\n' + buffer.tobytes() + b'\r\n')
-        
+
         time.sleep(0.05)
 
 def generate_top_frames(robot_name: str):
@@ -74,14 +74,14 @@ def generate_top_frames(robot_name: str):
     set_thread_robot_namespace(robot_name)
     while True:
         frame = shared_robot_state.latest_top
-        
+
         if frame is not None:
             bgr_frame = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
             ret, buffer = cv2.imencode('.jpg', bgr_frame)
             if ret:
                 yield (b'--frame\r\n'
                        b'Content-Type: image/jpeg\r\n\r\n' + buffer.tobytes() + b'\r\n')
-        
+
         time.sleep(0.05)
 
 @app.post("/api/auth/register")
@@ -105,14 +105,14 @@ def api_login(req: AuthRequest):
 def api_spawn_robot(user: dict = Depends(get_current_user)):
     from main import active_robots, active_robots_lock, spawn_robot_and_start_autopilot
     username = user["username"]
-    
+
     with active_robots_lock:
         if username in active_robots:
             raise HTTPException(status_code=400, detail=f"Bạn đã sở hữu robot {active_robots[username]['robot_name']}.")
         count = len(active_robots)
         if count >= 3:
             raise HTTPException(status_code=400, detail="Hệ thống đã đạt giới hạn tối đa 3 robot mô phỏng.")
-        
+
         idx = count + 1
         robot_name = f"smb_arl_{idx}"
         x = 2.0 * (idx - 1)
@@ -192,12 +192,120 @@ def get_robot_perception(user: dict = Depends(get_current_user)):
     set_thread_robot_namespace(robot_name)
     return shared_robot_state.latest_perception
 
+class CommandRoomRequest(BaseModel):
+    room: str
+
+# Hardcoded safe teleport poses in the hallways (5-7m away from signs, clear line of sight, facing the rooms)
+SAFE_TELEPORT_POSES = {
+    "Reception": {"x": -6.4, "y": 3.2, "z": 0.5, "yaw": 0.0},        # Trong sảnh chờ, nhìn về phía quầy lễ tân (x=-0.4)
+    "Ward A": {"x": -4.4, "y": -13.4, "z": 0.5, "yaw": 3.14159},    # Trong hành lang dọc phía tây, nhìn về phía Ward A (x=-10.4)
+    "Ward B": {"x": 4.4, "y": -17.0, "z": 0.5, "yaw": 0.0},         # Trong hành lang dọc phía đông, nhìn về phía Ward B (x=10.4)
+    "ICU": {"x": 0.0, "y": 8.5, "z": 0.5, "yaw": 3.14159},          # Trong hành lang dọc trung tâm, nhìn về phía ICU (x=-6.0)
+    "Pharmacy": {"x": 0.0, "y": 5.6, "z": 0.5, "yaw": 0.0},          # Trong hành lang dọc trung tâm, nhìn về phía Pharmacy (x=6.7)
+}
+
+def quaternion_from_euler(roll, pitch, yaw):
+    import math
+    cy = math.cos(yaw * 0.5)
+    sy = math.sin(yaw * 0.5)
+    cp = math.cos(pitch * 0.5)
+    sp = math.sin(pitch * 0.5)
+    cr = math.cos(roll * 0.5)
+    sr = math.sin(roll * 0.5)
+    return {
+        "w": cy * cp * cr + sy * sp * sr,
+        "x": cy * cp * sr - sy * sp * cr,
+        "y": sy * cp * sr + cy * sp * cr,
+        "z": sy * cp * cr - cy * sp * sr
+    }
+
+@app.post("/api/robot/command_room")
+def api_command_room(req: CommandRoomRequest, user: dict = Depends(get_current_user)):
+    from src.core.robot_state import set_thread_robot_namespace
+    from pathlib import Path
+    import subprocess
+    import yaml
+
+    robot_name = get_robot_name_for_user(user["username"])
+    set_thread_robot_namespace(robot_name)
+
+    room_name = req.room
+    safe_pose = SAFE_TELEPORT_POSES.get(room_name)
+
+    if not safe_pose:
+        # Fallback to reading YAML if not in hardcoded list
+        try:
+            scene_candidates = [
+                Path("/workspace/src/robot_bringup/config/ros2/hospital_semantic_scene.yaml"),
+                Path("unified_autonomy_stack/workspaces/robot_bringup/config/ros2/hospital_semantic_scene.yaml"),
+            ]
+            scene_path = next((path for path in scene_candidates if path.exists()), None)
+            if scene_path is None:
+                raise FileNotFoundError("hospital_semantic_scene.yaml not found")
+
+            with scene_path.open("r", encoding="utf-8") as f:
+                scene = yaml.safe_load(f) or {}
+
+            for sign in scene.get("room_signs", []):
+                if sign.get("label") == room_name:
+                    p = sign["pose"]
+                    # Calculate naive offset (move 5m backwards along yaw)
+                    import math
+                    yaw = p["yaw"]
+                    safe_pose = {
+                        "x": p["x"] - 5.0 * math.cos(yaw),
+                        "y": p["y"] - 5.0 * math.sin(yaw),
+                        "z": 0.5,
+                        "yaw": yaw
+                    }
+                    break
+        except Exception as e:
+            print(f"Error reading YAML for room parsing: {e}")
+
+    if not safe_pose:
+        raise HTTPException(status_code=404, detail=f"Không tìm thấy tọa độ phòng: {room_name}")
+
+    print(f"📍 [Command] User: {user['username']} | Robot: {robot_name} | Target Room: {room_name}")
+    print(f"📍 [Command] Teleporting to safe pose: {safe_pose} (Hardcoded to avoid obstacles)")
+
+    # 1. Teleport via Gazebo service
+    q = quaternion_from_euler(0, 0, safe_pose["yaw"])
+    gz_req = (
+        f"name: \"{robot_name}\", "
+        f"position: {{x: {safe_pose['x']}, y: {safe_pose['y']}, z: {safe_pose['z']}}}, "
+        f"orientation: {{w: {q['w']}, x: {q['x']}, y: {q['y']}, z: {q['z']}}}"
+    )
+    cmd = [
+        "gz", "service", "-s", "/world/map/set_pose",
+        "--reqtype", "gz.msgs.Pose",
+        "--reptype", "gz.msgs.Boolean",
+        "--timeout", "2000",
+        "--req", gz_req
+    ]
+
+    try:
+        subprocess.run(cmd, check=False)
+    except Exception as e:
+        print(f"⚠️ [Command] Teleport execution failed: {e}")
+
+    # 2. Wait for physics to settle
+    time.sleep(2.0)
+
+    # 3. Push navigation mission
+    shared_mission_manager.push_mission({
+        "mode": "navigate",
+        "target": room_name
+    })
+
+    print(f"📍 [Command] Mission pushed for {robot_name}: navigate to {room_name}")
+    return {"message": f"Đã ra lệnh di chuyển tới {room_name}"}
+
 @app.post("/api/chat")
 async def chat_vlm(req: ChatRequest, user: dict = Depends(get_current_user)):
     from src.core.robot_state import set_thread_robot_namespace
     robot_name = get_robot_name_for_user(user["username"])
     set_thread_robot_namespace(robot_name)
-    
+
     from src.agent.embodied_agent import shared_embodied_agent
     response = shared_embodied_agent.chat(req.message)
     return {"response": response}

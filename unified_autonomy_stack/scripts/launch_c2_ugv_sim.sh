@@ -141,6 +141,7 @@ if [[ ! -x "$ugv_gz_lib/path_tracker.py" ]]; then
 fi
 
 world_name="${C2_GZ_WORLD:-empty}"
+semantic_scene="${C2_SEMANTIC_SCENE:-false}"
 if [[ "$world_name" == "pittsburgh_mine" ]]; then
   pittsburgh_mesh="/workspace/src/subt_cave_sim/models/pittsburgh_mine/pittsburgh_mine.dae"
   if grep -q "git-lfs.github.com/spec" "$pittsburgh_mesh" 2>/dev/null; then
@@ -150,5 +151,8 @@ if [[ "$world_name" == "pittsburgh_mine" ]]; then
   fi
 fi
 
-echo "[c2-live] Launching UGV sim world: $world_name"
-exec ros2 launch robot_bringup ugv_sim.launch.xml world:="$world_name"
+echo "[c2-live] Launching UGV sim world: $world_name semantic_scene=$semantic_scene headless=true"
+exec ros2 launch robot_bringup ugv_sim.launch.xml \
+  world:="$world_name" \
+  semantic_scene:="$semantic_scene" \
+  headless:=true

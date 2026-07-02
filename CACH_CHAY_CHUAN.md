@@ -69,6 +69,15 @@ export C2_GZ_WORLD=hospital
 export DISPLAY=:0
 docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml up -d backend_proxy frontend_ui
 ```
+*   **Lưu ý**: Nếu bạn đang muốn chạy mô phỏng trên máy local nhưng lại muốn thử nghiệm kết nối trực tuyến với Vercel (Online Hybrid), bạn **không cần** bật `frontend_ui` ở đây (vì ta dùng giao diện trên Vercel). Thay vào đó, hãy khởi động Cloudflare Tunnel `cloudflared` để liên kết cổng API local ra Internet:
+    ```bash
+    cd /home/dangduong2806/motion_fixed/unified_autonomy_stack
+    export DOMAIN_ID=0
+    export C2_GZ_WORLD=hospital
+    export DISPLAY=:0
+    docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml up -d backend_proxy cloudflared
+    ```
+
 
 ### 5. Terminal 4: Khởi động Core Autopilot (main.py)
 Chạy bộ điều khiển tự hành, cầu nối ROS 2 và YOLO safety perception:
@@ -81,7 +90,7 @@ docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec 
 
 Nếu muốn dùng VLM để tìm mục tiêu theo ngôn ngữ tự nhiên nhưng vẫn dùng YOLO cho safety/WAD overlay:
 ```bash
-docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec -e HF_API_TOKEN=$HF_API_TOKEN ros2_launch_ugv_sim bash -c "source /opt/ros/humble/setup.bash && source /workspace/install/setup.bash && cd /workspace/src/C2-App-139 && python3 -c 'import torch; print(\"CUDA available:\", torch.cuda.is_available()); print(\"CUDA device:\", torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"CPU\")' && python3 main.py --env-config configs/hospital_rosnav_live.yaml --mission-mode stop --detector vlm --safety-detector yolo --max-steps 999999"
+docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec -e HF_API_TOKEN=$HF_API_TOKEN -e OPENAI_API_KEY=$OPENAI_API_KEY -e OPENAI_BASE_URL=$OPENAI_BASE_URL -e OPENROUTER_API_KEY=$OPENROUTER_API_KEY ros2_launch_ugv_sim bash -c "source /opt/ros/humble/setup.bash && source /workspace/install/setup.bash && cd /workspace/src/C2-App-139 && python3 -c 'import torch; print(\"CUDA available:\", torch.cuda.is_available()); print(\"CUDA device:\", torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"CPU\")' && python3 main.py --env-config configs/hospital_rosnav_live.yaml --mission-mode stop --detector vlm --safety-detector yolo --max-steps 999999"
 ```
 *   **Lưu ý**: Các dependency Python cho API, VLM client và YOLO safety đã được cài sẵn trong image `unified_autonomy:ros2_sim`. Nếu muốn kiểm tra CUDA trong container, chạy:
     ```bash
@@ -157,7 +166,10 @@ docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec 
     *   URL: Nhập `localhost:8000` (Để Cloudflare đẩy dữ liệu mã hóa về Proxy Nginx ở cổng 8000).
 
 ### 5. Khởi động chạy Live Demo trực tuyến
-Khi trình diễn báo cáo, bạn chỉ cần khởi chạy các dịch vụ trên máy của mình:
+Khi trình diễn báo cáo, bạn chỉ cần khởi chạy các dịch vụ trên máy của mình. Nếu bạn đang dùng môi trường Conda trên host, bật môi trường trước:
+```bash
+conda activate ai_workspace
+```
 
 *   **Terminal 0 (Build workspace trước khi demo)**:
     ```bash
@@ -174,15 +186,21 @@ Khi trình diễn báo cáo, bạn chỉ cần khởi chạy các dịch vụ tr
     export DOMAIN_ID=0
     export C2_GZ_WORLD=hospital
     export DISPLAY=:0
-    docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml --profile launch up --force-recreate ros2_launch_ugv_sim backend_proxy cloudflared
+    export C2_SEMANTIC_SCENE=true
+    docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml --profile launch up --force-recreate ros2_launch_ugv_sim backend_proxy frontend_ui cloudflared
     ```
 *   **Terminal 2 (Bật Core Autopilot & API Bridge)**:
     ```bash
     cd /home/dangduong2806/motion_fixed/unified_autonomy_stack
     export DOMAIN_ID=0
     export DISPLAY=:0
-    docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec ros2_launch_ugv_sim bash -c "source /opt/ros/humble/setup.bash && source /workspace/install/setup.bash && cd /workspace/src/C2-App-139 && python3 -c 'import torch; print(\"CUDA available:\", torch.cuda.is_available()); print(\"CUDA device:\", torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"CPU\")' && python3 main.py --env-config configs/hospital_rosnav_live.yaml --mission-mode stop --detector yolo --safety-detector yolo --max-steps 999999"
+    export C2_SEMANTIC_SCENE=true
+    set -a
+    source /home/dangduong2806/motion_fixed/.env
+    set +a
+    docker compose -f docker-compose.ugv_sim.yml -f docker-compose.c2-live.yml exec -e HF_API_TOKEN=$HF_API_TOKEN -e OPENAI_API_KEY=$OPENAI_API_KEY -e OPENAI_BASE_URL=$OPENAI_BASE_URL -e OPENROUTER_API_KEY=$OPENROUTER_API_KEY ros2_launch_ugv_sim bash -c "source /opt/ros/humble/setup.bash && source /workspace/install/setup.bash && cd /workspace/src/C2-App-139 && python3 -c 'import torch; print(\"CUDA available:\", torch.cuda.is_available()); print(\"CUDA device:\", torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"CPU\")' && python3 main.py --env-config configs/hospital_rosnav_live.yaml --mission-mode stop --detector vlm --safety-detector yolo --max-steps 999999"
     ```
+
 
 ➔ Truy cập địa chỉ URL chính thức: **`https://c2-app-139.vlmcanxihospital.com`** từ bất kỳ thiết bị nào (kể cả điện thoại di động) để trải nghiệm điều khiển robot tự hành trong bệnh viện bằng ngôn ngữ tự nhiên thông qua VLM!
 *(Lưu ý xóa cache trình duyệt bằng cách nhấn `Ctrl + Shift + R` nếu cập nhật giao diện mới).*

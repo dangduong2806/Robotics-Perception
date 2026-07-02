@@ -4,7 +4,6 @@ import base64
 import random
 import requests
 import numpy as np
-import cv2
 from huggingface_hub import InferenceClient
 
 # Custom manual dotenv loader since python-dotenv might not be installed
@@ -47,21 +46,29 @@ def numpy_to_base64(image_np: np.ndarray, quality: int = 85) -> str:
     """
     if image_np is None:
         raise ValueError("Image array cannot be None")
-        
-    # Check if image needs channel conversion (OpenCV expects BGR, AI2-THOR outputs RGB)
-    if len(image_np.shape) == 3 and image_np.shape[2] == 3:
-        bgr_frame = cv2.cvtColor(image_np, cv2.COLOR_RGB2BGR)
-    else:
-        bgr_frame = image_np
-        
-    # Compress frame to JPEG
-    success, encoded_img = cv2.imencode(".jpg", bgr_frame, [int(cv2.IMWRITE_JPEG_QUALITY), quality])
-    if not success:
-        raise RuntimeError("Failed to compress numpy array to JPEG image.")
-        
-    # Convert to base64 string
-    base64_str = base64.b64encode(encoded_img.tobytes()).decode("utf-8")
-    return base64_str
+
+    try:
+        import cv2
+
+        if len(image_np.shape) == 3 and image_np.shape[2] == 3:
+            bgr_frame = cv2.cvtColor(image_np, cv2.COLOR_RGB2BGR)
+        else:
+            bgr_frame = image_np
+
+        success, encoded_img = cv2.imencode(
+            ".jpg", bgr_frame, [int(cv2.IMWRITE_JPEG_QUALITY), quality]
+        )
+        if not success:
+            raise RuntimeError("Failed to compress numpy array to JPEG image.")
+        return base64.b64encode(encoded_img.tobytes()).decode("utf-8")
+    except ImportError:
+        from io import BytesIO
+        from PIL import Image
+
+        image = Image.fromarray(image_np.astype("uint8"))
+        buffer = BytesIO()
+        image.save(buffer, format="JPEG", quality=quality)
+        return base64.b64encode(buffer.getvalue()).decode("utf-8")
 
 def send_request(image_base64: str, prompt: str, model_id: str = None, 
                  timeout: int = 30, max_retries: int = 3, 

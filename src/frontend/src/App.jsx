@@ -16,13 +16,13 @@ const API_BASE = getApiBase();
 function App() {
   const [token, setToken] = useState(localStorage.getItem('token') || '')
   const [username, setUsername] = useState(localStorage.getItem('username') || '')
-  
+
   // Auth Form State
   const [authMode, setAuthMode] = useState('login')
   const [authUsername, setAuthUsername] = useState('')
   const [authPassword, setAuthPassword] = useState('')
   const [authError, setAuthError] = useState('')
-  
+
   // App States
   const [isSpawned, setIsSpawned] = useState(false)
   const [spawning, setSpawning] = useState(false)
@@ -31,6 +31,8 @@ function App() {
   ])
   const [inputText, setInputText] = useState('')
   const [loading, setLoading] = useState(false)
+  const [showCommandMenu, setShowCommandMenu] = useState(false)
+  const [cmdStatus, setCmdStatus] = useState('')
   const [robotStatus, setRobotStatus] = useState({
     speed: 0.0,
     battery: 89,
@@ -109,7 +111,7 @@ function App() {
         console.error('Lỗi khi lấy trạng thái robot:', err)
       }
     }
-    
+
     fetchStatus()
     const interval = setInterval(fetchStatus, 500)
     return () => clearInterval(interval)
@@ -164,7 +166,7 @@ function App() {
     try {
       const response = await fetch(`${API_BASE}/api/robot/spawn`, {
         method: 'POST',
-        headers: { 
+        headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         }
@@ -191,12 +193,36 @@ function App() {
     setAuthError('')
   }
 
+  const handleCommandRoom = async (room) => {
+    setShowCommandMenu(false)
+    setCmdStatus(`Sending: ${room}...`)
+    try {
+      const response = await fetch(`${API_BASE}/api/robot/command_room`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ room })
+      })
+      const data = await response.json()
+      if (!response.ok) {
+        setCmdStatus(`Error: ${data.detail || 'Failed'}`)
+      } else {
+        setCmdStatus(`Success: Navigating to ${room}`)
+      }
+    } catch (err) {
+      setCmdStatus('Error: Network connection')
+    }
+    setTimeout(() => setCmdStatus(''), 4000)
+  }
+
   const handleSend = async () => {
     if (!inputText.trim() || loading) return
-    
+
     const userMsg = inputText.trim()
     const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    
+
     setMessages(prev => [...prev, { role: 'user', text: userMsg, time: now }])
     setInputText('')
     setLoading(true)
@@ -204,18 +230,18 @@ function App() {
     try {
       const response = await fetch(`${API_BASE}/api/chat`, {
         method: 'POST',
-        headers: { 
+        headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({ message: userMsg })
       })
-      
+
       if (response.status === 401) {
         handleLogout()
         return
       }
-      
+
       const data = await response.json()
       const botTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       setMessages(prev => [...prev, { role: 'bot', text: data.response, time: botTime }])
@@ -233,11 +259,11 @@ function App() {
   if (!token) {
     return (
       <div style={{
-        display: 'flex', 
-        justifyContent: 'center', 
-        alignItems: 'center', 
-        width: '100%', 
-        height: '100vh', 
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: '100%',
+        height: '100vh',
         background: 'linear-gradient(135deg, #111115 0%, #1a1a2e 100%)',
         color: '#fff'
       }}>
@@ -249,24 +275,24 @@ function App() {
             </h2>
             <p style={{color: '#888', fontSize: '13px'}}>Hệ thống Autopilot UGV Đa năng</p>
           </div>
-          
+
           {authError && (
             <div style={{
-              color: authError.includes('thành công') ? '#4CAF50' : '#ff4d4d', 
-              background: authError.includes('thành công') ? 'rgba(76, 175, 80, 0.1)' : 'rgba(255, 77, 77, 0.1)', 
-              padding: '12px 16px', 
-              borderRadius: '8px', 
+              color: authError.includes('thành công') ? '#4CAF50' : '#ff4d4d',
+              background: authError.includes('thành công') ? 'rgba(76, 175, 80, 0.1)' : 'rgba(255, 77, 77, 0.1)',
+              padding: '12px 16px',
+              borderRadius: '8px',
               fontSize: '13px'
             }}>
               <i className={authError.includes('thành công') ? "fa-solid fa-circle-check" : "fa-solid fa-circle-exclamation"} style={{marginRight: '8px'}}></i>
               {authError}
             </div>
           )}
-          
+
           <div style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
             <label style={{fontSize: '12px', color: '#aaa'}}>TÊN ĐĂNG NHẬP</label>
-            <input 
-              type="text" 
+            <input
+              type="text"
               style={{
                 background: 'rgba(0,0,0,0.3)',
                 border: '1px solid rgba(255,255,255,0.1)',
@@ -284,8 +310,8 @@ function App() {
 
           <div style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
             <label style={{fontSize: '12px', color: '#aaa'}}>MẬT KHẨU</label>
-            <input 
-              type="password" 
+            <input
+              type="password"
               style={{
                 background: 'rgba(0,0,0,0.3)',
                 border: '1px solid rgba(255,255,255,0.1)',
@@ -302,7 +328,7 @@ function App() {
             />
           </div>
 
-          <button 
+          <button
             onClick={handleAuth}
             disabled={loading}
             style={{
@@ -345,11 +371,11 @@ function App() {
   if (!isSpawned) {
     return (
       <div style={{
-        display: 'flex', 
-        justifyContent: 'center', 
-        alignItems: 'center', 
-        width: '100%', 
-        height: '100vh', 
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: '100%',
+        height: '100vh',
         background: 'linear-gradient(135deg, #111115 0%, #1a1a2e 100%)',
         color: '#fff'
       }}>
@@ -385,7 +411,7 @@ function App() {
             </div>
           )}
 
-          <button 
+          <button
             onClick={handleSpawn}
             disabled={spawning}
             style={{
@@ -451,15 +477,15 @@ function App() {
 
   return (
     <>
-      <img 
-        src={`${API_BASE}/stream/front?token=${encodeURIComponent(token)}`} 
-        className="main-camera" 
-        alt="Main Camera Stream" 
+      <img
+        src={`${API_BASE}/stream/front?token=${encodeURIComponent(token)}`}
+        className="main-camera"
+        alt="Main Camera Stream"
         onError={(e) => { e.target.style.display = 'none' }}
       />
-      
+
       <div className="overlay-container">
-        
+
         <div className="top-left glass-panel">
           <div className="status-item">
             <i className="fa-solid fa-robot"></i> SMB-ARL
@@ -536,10 +562,10 @@ function App() {
           <div className="minimap-header">
             <i className="fa-solid fa-layer-group"></i> Minimap (Global)
           </div>
-          <img 
-            src={`${API_BASE}/stream/top?token=${encodeURIComponent(token)}`} 
-            className="minimap-img" 
-            alt="Global View" 
+          <img
+            src={`${API_BASE}/stream/top?token=${encodeURIComponent(token)}`}
+            className="minimap-img"
+            alt="Global View"
             onError={(e) => { e.target.style.display = 'none' }}
           />
         </div>
@@ -562,18 +588,54 @@ function App() {
         </div>
 
         <div className="bottom-right">
-          <div className="action-btn">
-            <div className="btn-circle glass-panel active">
-              <i className="fa-solid fa-gamepad"></i>
+          {cmdStatus && (
+            <div style={{ position: 'absolute', top: '-40px', right: '0', background: 'rgba(0,0,0,0.7)', padding: '5px 10px', borderRadius: '5px', color: '#fff', fontSize: '12px', whiteSpace: 'nowrap' }}>
+              {cmdStatus}
             </div>
-            <span>Auto</span>
-          </div>
-          <div className="action-btn">
-            <div className="btn-circle glass-panel">
-              <i className="fa-solid fa-hand"></i>
+          )}
+          <div className="action-btn" onClick={() => setShowCommandMenu(!showCommandMenu)}>
+            <div className={`btn-circle glass-panel ${showCommandMenu ? 'active' : ''}`}>
+              <i className="fa-solid fa-location-arrow"></i>
             </div>
-            <span>Manual</span>
+            <span>Command</span>
           </div>
+
+          {showCommandMenu && (
+            <div className="glass-panel" style={{
+              position: 'absolute',
+              bottom: '80px',
+              right: '0',
+              width: '180px',
+              padding: '10px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px',
+              zIndex: 100
+            }}>
+              <div style={{fontSize: '12px', color: '#aaa', fontWeight: 'bold', paddingBottom: '5px', borderBottom: '1px solid rgba(255,255,255,0.1)'}}>
+                SELECT ROOM
+              </div>
+              {['Reception', 'Ward A', 'Ward B', 'ICU', 'Pharmacy'].map(room => (
+                <div
+                  key={room}
+                  onClick={() => handleCommandRoom(room)}
+                  style={{
+                    padding: '8px',
+                    cursor: 'pointer',
+                    borderRadius: '6px',
+                    background: 'rgba(255,255,255,0.05)',
+                    fontSize: '14px',
+                    transition: '0.2s'
+                  }}
+                  onMouseEnter={(e) => e.target.style.background = 'rgba(76, 132, 255, 0.3)'}
+                  onMouseLeave={(e) => e.target.style.background = 'rgba(255,255,255,0.05)'}
+                >
+                  <i className="fa-solid fa-door-open" style={{marginRight: '8px', color: '#4C84FF'}}></i>
+                  {room}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="center-right glass-panel">
@@ -603,9 +665,9 @@ function App() {
             <div ref={messagesEndRef} />
           </div>
           <div className="chat-input-area">
-            <input 
-              type="text" 
-              placeholder="Nhập lệnh điều khiển..." 
+            <input
+              type="text"
+              placeholder="Nhập lệnh điều khiển..."
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSend()}

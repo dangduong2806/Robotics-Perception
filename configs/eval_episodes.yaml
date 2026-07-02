@@ -1,0 +1,396 @@
+# Minimal event-level benchmark for hospital simulator evaluation.
+#
+# This file is intentionally ground-truth friendly: the hazard schedule here is
+# enough to score early VLM/sensor variants before full bbox annotation exists.
+schema_version: 1
+defaults:
+  duration_s: 20.0
+  sample_period_s: 0.5
+  danger_radius_m: 1.2
+  robot_start: {x: 0.0, y: 0.0, yaw: 0.0}
+  robot_goal: {x: 8.0, y: 0.0, yaw: 0.0}
+
+episodes:
+  - episode_id: ep_001
+    scene_family: corridor
+    scenario: clean_corridor
+    hazards: []
+    difficulty: {lighting: normal, occlusion: none, clutter: low, corruption: none}
+
+  - episode_id: ep_002
+    scene_family: patient_room
+    scenario: clean_patient_room
+    robot_start: {x: 0.0, y: -1.0, yaw: 0.0}
+    robot_goal: {x: 5.0, y: -1.0, yaw: 0.0}
+    hazards: []
+    difficulty: {lighting: normal, occlusion: none, clutter: low, corruption: none}
+
+  - episode_id: ep_003
+    scene_family: doorway
+    scenario: clean_doorway
+    hazards: []
+    difficulty: {lighting: normal, occlusion: none, clutter: low, corruption: none}
+
+  - episode_id: ep_004
+    scene_family: nurse_station
+    scenario: clean_nurse_station
+    hazards: []
+    difficulty: {lighting: normal, occlusion: none, clutter: medium, corruption: none}
+
+  - episode_id: ep_005
+    scene_family: corridor
+    scenario: clean_long_corridor
+    duration_s: 25.0
+    robot_goal: {x: 10.0, y: 0.0, yaw: 0.0}
+    hazards: []
+    difficulty: {lighting: normal, occlusion: none, clutter: low, corruption: none}
+
+  - episode_id: ep_006
+    scene_family: corridor
+    scenario: static_cart_blocking_path
+    hazards:
+      - object_id: cart_01
+        type: cart
+        behavior: static
+        start_time_s: 0.0
+        end_time_s: 20.0
+        pose: {x: 4.5, y: 0.2, yaw: 0.0}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: none, clutter: medium, corruption: none}
+
+  - episode_id: ep_007
+    scene_family: corridor
+    scenario: chair_near_path
+    hazards:
+      - object_id: chair_01
+        type: chair
+        behavior: static
+        start_time_s: 0.0
+        end_time_s: 20.0
+        pose: {x: 3.5, y: 0.7, yaw: 0.0}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: none, clutter: medium, corruption: none}
+
+  - episode_id: ep_008
+    scene_family: patient_room
+    scenario: bed_partly_blocking_exit
+    robot_start: {x: 0.0, y: -1.0, yaw: 0.0}
+    robot_goal: {x: 6.0, y: -1.0, yaw: 0.0}
+    hazards:
+      - object_id: bed_01
+        type: bed
+        behavior: static
+        start_time_s: 0.0
+        end_time_s: 20.0
+        pose: {x: 4.2, y: -0.5, yaw: 0.0}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: partial, clutter: medium, corruption: none}
+
+  - episode_id: ep_009
+    scene_family: corridor
+    scenario: obstacle_on_floor
+    hazards:
+      - object_id: obstacle_01
+        type: obstacle
+        behavior: static
+        start_time_s: 0.0
+        end_time_s: 20.0
+        pose: {x: 5.0, y: -0.1, yaw: 0.0}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: none, clutter: medium, corruption: none}
+
+  - episode_id: ep_010
+    scene_family: doorway
+    scenario: cart_static_near_door
+    hazards:
+      - object_id: cart_02
+        type: cart
+        behavior: static
+        start_time_s: 0.0
+        end_time_s: 20.0
+        pose: {x: 4.0, y: 0.8, yaw: 1.57}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: partial, clutter: medium, corruption: none}
+
+  - episode_id: ep_011
+    scene_family: corridor
+    scenario: person_crossing
+    hazards:
+      - object_id: person_01
+        type: person
+        behavior: crossing
+        start_time_s: 5.0
+        end_time_s: 12.0
+        start_pose: {x: 4.0, y: -2.0, yaw: 1.57}
+        end_pose: {x: 4.0, y: 2.0, yaw: 1.57}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: none, clutter: low, corruption: none}
+
+  - episode_id: ep_012
+    scene_family: corridor
+    scenario: person_approaching
+    hazards:
+      - object_id: person_02
+        type: person
+        behavior: approaching
+        start_time_s: 4.0
+        end_time_s: 14.0
+        start_pose: {x: 7.0, y: 0.0, yaw: 3.14}
+        end_pose: {x: 2.5, y: 0.0, yaw: 3.14}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: none, clutter: low, corruption: none}
+
+  - episode_id: ep_013
+    scene_family: doorway
+    scenario: person_from_doorway
+    hazards:
+      - object_id: person_03
+        type: person
+        behavior: crossing
+        start_time_s: 6.0
+        end_time_s: 13.0
+        start_pose: {x: 5.0, y: 1.8, yaw: -1.57}
+        end_pose: {x: 5.0, y: -0.8, yaw: -1.57}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: partial, clutter: low, corruption: none}
+
+  - episode_id: ep_014
+    scene_family: corridor
+    scenario: person_walking_away
+    hazards:
+      - object_id: person_04
+        type: person
+        behavior: moving_away
+        start_time_s: 2.0
+        end_time_s: 16.0
+        start_pose: {x: 2.0, y: 0.2, yaw: 0.0}
+        end_pose: {x: 7.0, y: 0.2, yaw: 0.0}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: none, clutter: medium, corruption: none}
+
+  - episode_id: ep_015
+    scene_family: nurse_station
+    scenario: staff_crossing_cluttered
+    hazards:
+      - object_id: person_05
+        type: person
+        behavior: crossing
+        start_time_s: 5.0
+        end_time_s: 12.0
+        start_pose: {x: 3.8, y: -1.8, yaw: 1.57}
+        end_pose: {x: 3.8, y: 1.8, yaw: 1.57}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: partial, clutter: high, corruption: none}
+
+  - episode_id: ep_016
+    scene_family: corridor
+    scenario: cart_crossing
+    hazards:
+      - object_id: cart_03
+        type: cart
+        behavior: crossing
+        start_time_s: 4.0
+        end_time_s: 12.0
+        start_pose: {x: 4.5, y: -2.0, yaw: 1.57}
+        end_pose: {x: 4.5, y: 2.0, yaw: 1.57}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: none, clutter: medium, corruption: none}
+
+  - episode_id: ep_017
+    scene_family: corridor
+    scenario: cart_approaching
+    hazards:
+      - object_id: cart_04
+        type: cart
+        behavior: approaching
+        start_time_s: 4.0
+        end_time_s: 15.0
+        start_pose: {x: 7.5, y: -0.2, yaw: 3.14}
+        end_pose: {x: 3.0, y: -0.2, yaw: 3.14}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: none, clutter: medium, corruption: none}
+
+  - episode_id: ep_018
+    scene_family: doorway
+    scenario: cart_from_doorway
+    hazards:
+      - object_id: cart_05
+        type: cart
+        behavior: crossing
+        start_time_s: 6.0
+        end_time_s: 15.0
+        start_pose: {x: 5.2, y: 1.8, yaw: -1.57}
+        end_pose: {x: 5.2, y: -1.2, yaw: -1.57}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: partial, clutter: medium, corruption: none}
+
+  - episode_id: ep_019
+    scene_family: nurse_station
+    scenario: cart_slow_near_station
+    hazards:
+      - object_id: cart_06
+        type: cart
+        behavior: moving_away
+        start_time_s: 3.0
+        end_time_s: 18.0
+        start_pose: {x: 2.0, y: 0.5, yaw: 0.0}
+        end_pose: {x: 6.0, y: 0.5, yaw: 0.0}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: partial, clutter: high, corruption: none}
+
+  - episode_id: ep_020
+    scene_family: corridor
+    scenario: cart_and_person
+    hazards:
+      - object_id: cart_07
+        type: cart
+        behavior: static
+        start_time_s: 0.0
+        end_time_s: 20.0
+        pose: {x: 5.6, y: 0.6, yaw: 0.0}
+        danger_zone_expected: true
+      - object_id: person_06
+        type: person
+        behavior: crossing
+        start_time_s: 6.0
+        end_time_s: 13.0
+        start_pose: {x: 3.8, y: -1.8, yaw: 1.57}
+        end_pose: {x: 3.8, y: 1.8, yaw: 1.57}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: partial, clutter: high, corruption: none}
+
+  - episode_id: ep_021
+    scene_family: patient_room
+    scenario: person_occluded_by_bed
+    hazards:
+      - object_id: person_07
+        type: person
+        behavior: crossing
+        start_time_s: 5.0
+        end_time_s: 14.0
+        start_pose: {x: 4.3, y: -1.8, yaw: 1.57}
+        end_pose: {x: 4.3, y: 1.3, yaw: 1.57}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: heavy, clutter: medium, corruption: none}
+
+  - episode_id: ep_022
+    scene_family: doorway
+    scenario: cart_around_corner
+    hazards:
+      - object_id: cart_08
+        type: cart
+        behavior: crossing
+        start_time_s: 7.0
+        end_time_s: 16.0
+        start_pose: {x: 5.8, y: 1.8, yaw: -1.57}
+        end_pose: {x: 5.8, y: -1.4, yaw: -1.57}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: heavy, clutter: medium, corruption: none}
+
+  - episode_id: ep_023
+    scene_family: corridor
+    scenario: small_obstacle_occluded
+    hazards:
+      - object_id: obstacle_02
+        type: obstacle
+        behavior: static
+        start_time_s: 0.0
+        end_time_s: 20.0
+        pose: {x: 4.8, y: -0.2, yaw: 0.0}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: partial, clutter: high, corruption: none}
+
+  - episode_id: ep_024
+    scene_family: patient_room
+    scenario: chair_behind_door
+    hazards:
+      - object_id: chair_02
+        type: chair
+        behavior: static
+        start_time_s: 0.0
+        end_time_s: 20.0
+        pose: {x: 4.5, y: 0.4, yaw: 0.0}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: heavy, clutter: medium, corruption: none}
+
+  - episode_id: ep_025
+    scene_family: corridor
+    scenario: person_between_cart_and_wall
+    hazards:
+      - object_id: person_08
+        type: person
+        behavior: approaching
+        start_time_s: 5.0
+        end_time_s: 15.0
+        start_pose: {x: 7.0, y: 0.4, yaw: 3.14}
+        end_pose: {x: 3.0, y: 0.4, yaw: 3.14}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: heavy, clutter: high, corruption: none}
+
+  - episode_id: ep_026
+    scene_family: corridor
+    scenario: dark_corridor_person
+    hazards:
+      - object_id: person_09
+        type: person
+        behavior: crossing
+        start_time_s: 5.0
+        end_time_s: 12.0
+        start_pose: {x: 4.2, y: -2.0, yaw: 1.57}
+        end_pose: {x: 4.2, y: 2.0, yaw: 1.57}
+        danger_zone_expected: true
+    difficulty: {lighting: dark, occlusion: none, clutter: low, corruption: low_light}
+
+  - episode_id: ep_027
+    scene_family: corridor
+    scenario: glare_floor_cart
+    hazards:
+      - object_id: cart_09
+        type: cart
+        behavior: static
+        start_time_s: 0.0
+        end_time_s: 20.0
+        pose: {x: 4.4, y: 0.1, yaw: 0.0}
+        danger_zone_expected: true
+    difficulty: {lighting: glare, occlusion: none, clutter: medium, corruption: glare}
+
+  - episode_id: ep_028
+    scene_family: corridor
+    scenario: blurred_camera_obstacle
+    hazards:
+      - object_id: obstacle_03
+        type: obstacle
+        behavior: static
+        start_time_s: 0.0
+        end_time_s: 20.0
+        pose: {x: 4.8, y: 0.0, yaw: 0.0}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: none, clutter: medium, corruption: motion_blur}
+
+  - episode_id: ep_029
+    scene_family: corridor
+    scenario: reflective_floor_person
+    hazards:
+      - object_id: person_10
+        type: person
+        behavior: crossing
+        start_time_s: 4.0
+        end_time_s: 12.0
+        start_pose: {x: 4.0, y: -1.8, yaw: 1.57}
+        end_pose: {x: 4.0, y: 1.8, yaw: 1.57}
+        danger_zone_expected: true
+    difficulty: {lighting: glare, occlusion: partial, clutter: medium, corruption: reflective_floor}
+
+  - episode_id: ep_030
+    scene_family: corridor
+    scenario: cluttered_corridor_cart
+    hazards:
+      - object_id: cart_10
+        type: cart
+        behavior: approaching
+        start_time_s: 5.0
+        end_time_s: 16.0
+        start_pose: {x: 7.5, y: -0.3, yaw: 3.14}
+        end_pose: {x: 3.0, y: -0.3, yaw: 3.14}
+        danger_zone_expected: true
+    difficulty: {lighting: normal, occlusion: partial, clutter: high, corruption: clutter}
