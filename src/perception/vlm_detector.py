@@ -6,7 +6,7 @@ import numpy as np
 from typing import Tuple, List, Optional
 from openai import OpenAI
 from .base_detector import BaseDetector
-from src.utils.hf_client import numpy_to_base64
+from src.utils.hf_client import load_env, numpy_to_base64
 
 class VlmDetector(BaseDetector):
     """
@@ -14,6 +14,8 @@ class VlmDetector(BaseDetector):
     to perform visual grounding (object localization).
     """
     def __init__(self, config_path: str = None, load_model: bool = True):
+        load_env()
+
         # Default fallback configurations
         self.model_id = "gpt-4o-mini"
         self.default_confidence = 0.95
@@ -29,9 +31,22 @@ class VlmDetector(BaseDetector):
             except Exception as e:
                 print(f"⚠️ Error loading VLM config: {e}. Using defaults.")
 
-        self.api_key = os.environ.get("OPENAI_API_KEY", "")
-        self.client = OpenAI(api_key=self.api_key)
-        print(f"📡 Initialized VLM Detector using OpenAI Vision API (Model: {self.model_id})")
+        self.base_url = os.environ.get("OPENAI_BASE_URL", "").strip()
+        self.api_key = self._resolve_api_key()
+        client_kwargs = {"api_key": self.api_key}
+        if self.base_url:
+            client_kwargs["base_url"] = self.base_url
+        self.client = OpenAI(**client_kwargs)
+        provider_label = self.base_url or "OpenAI"
+        print(
+            f"📡 Initialized VLM Detector using vision API "
+            f"(Model: {self.model_id}, Provider: {provider_label})"
+        )
+
+    def _resolve_api_key(self) -> str:
+        if self.base_url and "openrouter.ai" in self.base_url:
+            return os.environ.get("OPENROUTER_API_KEY", "") or os.environ.get("OPENAI_API_KEY", "")
+        return os.environ.get("OPENAI_API_KEY", "") or os.environ.get("OPENROUTER_API_KEY", "")
 
     def detect(self, image_array: np.ndarray, target_name: str) -> Tuple[Optional[List[float]], float]:
         """

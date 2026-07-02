@@ -158,5 +158,8 @@ if [[ "$world_name" == "pittsburgh_mine" ]]; then
   fi
 fi
 
-echo "[c2-live] Launching UGV sim world: $world_name semantic_scene=$semantic_scene"
-exec ros2 launch robot_bringup ugv_sim.launch.xml world:="$world_name" semantic_scene:="$semantic_scene"
+echo "[c2-live] Launching UGV sim world: $world_name semantic_scene=$semantic_scene headless=true"
+exec ros2 launch robot_bringup ugv_sim.launch.xml \
+  world:="$world_name" \
+  semantic_scene:="$semantic_scene" \
+  headless:=true
